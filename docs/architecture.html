@@ -1,0 +1,742 @@
+<title>EHR Pre-Screening — System Architecture</title>
+
+<style>
+  :root {
+    --paper:      #f4f7f9;
+    --panel:      #ffffff;
+    --panel-2:    #eef3f6;
+    --ink:        #0e1620;
+    --muted:      #55677a;
+    --faint:      #8497a8;
+    --line:       #dce5ec;
+    --line-soft:  #e9eff4;
+    --accent:     #06636b;
+    --accent-2:   #0a838d;
+    --accent-soft:#dff0f1;
+    --ok:         #17803d;  --ok-bg:   #e7f6ed;
+    --bad:        #b42318;  --bad-bg:  #fdecea;
+    --warn:       #9a5a06;  --warn-bg: #fcf3e3;
+    --void:       #5a6b7b;  --void-bg: #e8edf1;
+
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --r: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#0a0f14; --panel:#111a21; --panel-2:#16212a; --ink:#e3ebf1;
+      --muted:#93a5b5; --faint:#6a7d8e; --line:#22303b; --line-soft:#1a262f;
+      --accent:#4cbcc4; --accent-2:#6ad3da; --accent-soft:#0c2b2e;
+      --ok:#5cd189;  --ok-bg:#0f2a1b;
+      --bad:#f89a90; --bad-bg:#2d1917;
+      --warn:#e8b45f;--warn-bg:#2b2113;
+      --void:#93a5b5;--void-bg:#1a262f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#0a0f14; --panel:#111a21; --panel-2:#16212a; --ink:#e3ebf1;
+    --muted:#93a5b5; --faint:#6a7d8e; --line:#22303b; --line-soft:#1a262f;
+    --accent:#4cbcc4; --accent-2:#6ad3da; --accent-soft:#0c2b2e;
+    --ok:#5cd189;  --ok-bg:#0f2a1b;
+    --bad:#f89a90; --bad-bg:#2d1917;
+    --warn:#e8b45f;--warn-bg:#2b2113;
+    --void:#93a5b5;--void-bg:#1a262f;
+  }
+  :root[data-theme="light"] {
+    --paper:#f4f7f9; --panel:#ffffff; --panel-2:#eef3f6; --ink:#0e1620;
+    --muted:#55677a; --faint:#8497a8; --line:#dce5ec; --line-soft:#e9eff4;
+    --accent:#06636b; --accent-2:#0a838d; --accent-soft:#dff0f1;
+    --ok:#17803d;  --ok-bg:#e7f6ed;
+    --bad:#b42318; --bad-bg:#fdecea;
+    --warn:#9a5a06;--warn-bg:#fcf3e3;
+    --void:#5a6b7b;--void-bg:#e8edf1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 15px/1.62 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  h1, h2, h3, h4 { margin: 0; text-wrap: balance; letter-spacing: -0.021em; font-weight: 660; }
+  h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.1; }
+  h2 { font-size: clamp(20px, 2.6vw, 26px); line-height: 1.2; }
+  h3 { font-size: 16.5px; }
+  h4 { font-size: 14px; }
+  p  { margin: 0; }
+  a  { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 3px; }
+
+  /* monospace eyebrows — protocol documents number and code everything */
+  .eyebrow {
+    font: 600 11px/1 var(--mono); letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent); display: block; margin-bottom: 10px;
+  }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .num  { font-variant-numeric: tabular-nums; }
+
+  /* ---- masthead ---- */
+  header {
+    border-bottom: 1px solid var(--line); background: var(--panel);
+    padding: 40px 0 30px; margin-bottom: 34px;
+  }
+  .kicker {
+    font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--faint); margin-bottom: 14px;
+  }
+  .lede { color: var(--muted); font-size: 17px; max-width: 66ch; margin-top: 14px; }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 1px; background: var(--line); border: 1px solid var(--line);
+    border-radius: var(--r); overflow: hidden; margin-top: 28px;
+  }
+  .metric { background: var(--panel); padding: 13px 15px; }
+  .metric b { display: block; font-size: 23px; font-weight: 660; letter-spacing: -.03em; }
+  .metric span {
+    font: 600 10.5px/1.35 var(--mono); letter-spacing: .07em; text-transform: uppercase;
+    color: var(--faint); display: block; margin-top: 5px;
+  }
+
+  .banner {
+    margin-top: 26px; border: 1px solid var(--line); border-left: 3px solid var(--warn);
+    background: var(--warn-bg); border-radius: var(--r); padding: 13px 16px;
+    color: var(--ink); font-size: 13.5px;
+  }
+  .banner strong { color: var(--warn); }
+
+  /* ---- sections ---- */
+  section { margin-top: 52px; scroll-margin-top: 20px; }
+  .intro { color: var(--muted); margin-top: 10px; max-width: 72ch; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 18px 20px;
+  }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+  /* ---- pipeline ---- */
+  .pipe-scroll { overflow-x: auto; padding-bottom: 6px; margin-top: 20px; }
+  .pipe { display: grid; grid-template-columns: repeat(4, minmax(216px, 1fr)); gap: 12px; min-width: 900px; }
+  .stage {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 15px 16px 16px; position: relative; display: flex; flex-direction: column; gap: 9px;
+  }
+  .stage::after {
+    content: ""; position: absolute; right: -12px; top: 50%; width: 12px; height: 1px;
+    background: var(--line); z-index: 1;
+  }
+  .stage:last-child::after { display: none; }
+  .stage.code { border-color: var(--accent); background: var(--accent-soft); }
+  .stage-id {
+    font: 600 10.5px/1 var(--mono); letter-spacing: .1em; color: var(--faint);
+  }
+  .stage.code .stage-id { color: var(--accent); }
+  .stage h3 { font-size: 15.5px; }
+  .stage p { font-size: 13px; color: var(--muted); }
+  .runner {
+    font: 600 10.5px/1.4 var(--mono); letter-spacing: .04em;
+    padding: 4px 8px; border-radius: 5px; align-self: flex-start;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .stage.code .runner { background: var(--panel); color: var(--accent); border-color: var(--accent); }
+  .io {
+    font-family: var(--mono); font-size: 11.5px; color: var(--faint);
+    border-top: 1px dashed var(--line); padding-top: 9px; margin-top: auto;
+  }
+
+  .boundary {
+    margin-top: 16px; border: 1px dashed var(--accent); background: var(--accent-soft);
+    border-radius: var(--r); padding: 14px 17px; font-size: 13.5px; color: var(--ink);
+  }
+  .boundary b { color: var(--accent); }
+
+  /* ---- tables ---- */
+  .tscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; font: 600 10.5px/1.3 var(--mono); letter-spacing: .09em;
+    text-transform: uppercase; color: var(--faint); padding: 11px 14px;
+    border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--panel-2);
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td code, .icode {
+    font-family: var(--mono); font-size: 12px; background: var(--panel-2);
+    padding: 1.5px 5px; border-radius: 4px; color: var(--ink);
+  }
+
+  /* ---- pills ---- */
+  .pill {
+    display: inline-block; font: 600 11px/1.5 var(--mono); letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+  }
+  .p-ok   { color: var(--ok);   background: var(--ok-bg); }
+  .p-bad  { color: var(--bad);  background: var(--bad-bg); }
+  .p-warn { color: var(--warn); background: var(--warn-bg); }
+  .p-void { color: var(--void); background: var(--void-bg); }
+  .p-acc  { color: var(--accent); background: var(--accent-soft); }
+
+  ul.clean { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  ul.clean li { margin: 5px 0; }
+  ul.clean li b, .card p b { color: var(--ink); font-weight: 600; }
+
+  .skill-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 9px; }
+  .skill-file { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+
+  .rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+  .foot {
+    margin-top: 54px; padding-top: 22px; border-top: 1px solid var(--line);
+    color: var(--faint); font-size: 12.5px;
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Medovation × RagaAI · Use Case #3 · Eligibility Analysis Engine</div>
+    <h1>EHR-Based Patient Pre-Screening</h1>
+    <p class="lede">
+      Reads a dermatology progress note, screens it against every active clinical trial's
+      inclusion/exclusion criteria, and returns a per-criterion report with evidence. Replaces
+      ~22.5 coordinator hours a week of manual chart review across three sites.
+    </p>
+
+    <div class="metrics">
+      <div class="metric"><b class="num">4</b><span>Pipeline stages</span></div>
+      <div class="metric"><b class="num">3</b><span>Agent skills</span></div>
+      <div class="metric"><b class="num">16</b><span>Criteria live</span></div>
+      <div class="metric"><b class="num">41</b><span>Golden patients</span></div>
+      <div class="metric"><b class="num">123</b><span>Eval cases</span></div>
+      <div class="metric"><b class="num">17</b><span>API calls / patient</span></div>
+      <div class="metric"><b class="num">~3,970</b><span>Lines of code</span></div>
+    </div>
+
+    <div class="banner">
+      <strong>Build status.</strong> Stages 1–4, the web UI, the RxNorm tool and the eval harness are
+      implemented, and every deterministic component is exercised by tests. <strong>No model call has
+      yet run against the Anthropic API</strong> — the build environment had no key, so accuracy
+      figures are not yet measured. Everything below describes what is built, not what is benchmarked.
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ PIPELINE ============ -->
+  <section id="pipeline">
+    <span class="eyebrow">01 — Pipeline</span>
+    <h2>Four stages, one determinism boundary</h2>
+    <p class="intro">
+      Stages 1–3 are model calls that each answer one narrow question. Stage 4 is plain Python.
+      The model extracts facts and judges individual criteria; it never computes the verdict.
+    </p>
+
+    <div class="pipe-scroll">
+      <div class="pipe">
+        <div class="stage">
+          <span class="stage-id">STAGE 01 · PER PROTOCOL VERSION</span>
+          <h3>Criteria extraction</h3>
+          <span class="runner">claude-opus-5 · effort high</span>
+          <p>Protocol PDF → structured criteria and the eligible-medication table. Runs once per
+             protocol version and is reviewed by a coordinator before any patient is screened.</p>
+          <div class="io">protocol.pdf ⟶ Trial JSON</div>
+        </div>
+
+        <div class="stage">
+          <span class="stage-id">STAGE 02 · PER PATIENT</span>
+          <h3>Note parsing</h3>
+          <span class="runner">claude-sonnet-5 · effort medium</span>
+          <p>Progress note → structured patient facts. Extracts only; decides nothing about
+             eligibility and never sees a trial's criteria.</p>
+          <div class="io">note.pdf ⟶ PatientFacts</div>
+        </div>
+
+        <div class="stage">
+          <span class="stage-id">STAGE 03 · PER CRITERION</span>
+          <h3>Adjudication</h3>
+          <span class="runner">claude-sonnet-5 · effort medium</span>
+          <p>One call per criterion, run concurrently. Receives the criterion, the patient facts,
+             and the medication matcher's verdict; returns one state plus evidence.</p>
+          <div class="io">Criterion + Facts ⟶ Finding</div>
+        </div>
+
+        <div class="stage code">
+          <span class="stage-id">STAGE 04 · NO MODEL</span>
+          <h3>Roll-up</h3>
+          <span class="runner">plain Python · models.py</span>
+          <p>Deterministic reduction over the findings. Same findings always produce the same
+             status, and every status traces to the exact criteria that caused it.</p>
+          <div class="io">Findings ⟶ EligibilityReport</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="boundary">
+      <b>Why the boundary sits there.</b> Regulated work needs a verdict that is reproducible and
+      auditable. Letting a model output “INELIGIBLE” directly makes both impossible. Splitting the
+      judgment per criterion and reducing in code means a wrong report traces to one bad finding,
+      not to an opaque decision — and re-running the same inputs cannot drift.
+    </div>
+  </section>
+
+  <!-- ============ DECISION MODEL ============ -->
+  <section id="decision">
+    <span class="eyebrow">02 — Decision model</span>
+    <h2>Four states, and what silence means</h2>
+
+    <div class="grid g2" style="margin-top:20px">
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>State</th><th>Inclusion</th><th>Exclusion</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill p-ok">SATISFIED</span></td><td>MET</td><td>NOT PRESENT</td></tr>
+            <tr><td><span class="pill p-bad">VIOLATED</span></td><td>NOT MET</td><td>PRESENT</td></tr>
+            <tr><td><span class="pill p-void">NO_EVIDENCE</span></td><td colspan="2">Nothing bears on it — <b>void</b>, ignored in the roll-up</td></tr>
+            <tr><td><span class="pill p-warn">AMBIGUOUS</span></td><td colspan="2">Evidence exists but does not resolve either way</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Roll-up, in order</span>
+        <ul class="clean">
+          <li>any <b>VIOLATED</b> → <span class="pill p-bad">INELIGIBLE</span> — takes precedence</li>
+          <li>else any <b>AMBIGUOUS</b> → <span class="pill p-warn">NEEDS REVIEW</span></li>
+          <li>else → <span class="pill p-ok">ELIGIBLE</span></li>
+        </ul>
+        <hr class="rule" style="margin:14px 0">
+        <p style="font-size:13.5px;color:var(--muted)">
+          An <b>empty</b> finding set raises rather than returning ELIGIBLE. Vacuous truth is the
+          worst default here: with no criteria to fail, every patient would qualify.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <span class="eyebrow">Absence semantics — the load-bearing idea</span>
+      <p style="font-size:13.5px;color:var(--muted);max-width:74ch">
+        Voiding unanswerable criteria stops consent and willingness questions from parking every
+        promising patient in NEEDS REVIEW. Applied uniformly it inverts the system: an 85-year-old
+        skin-cancer patient with no atopic dermatitis diagnosis would <em>void</em> the diagnosis
+        criterion and come back ELIGIBLE — as would most of the ~400 patients screened weekly.
+        So each criterion is tagged at extraction time:
+      </p>
+      <div class="grid g2" style="margin-top:14px">
+        <div style="border-left:3px solid var(--bad);padding-left:13px">
+          <h4>closed-world <span class="pill p-bad" style="margin-left:4px">silence ⇒ VIOLATED</span></h4>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px">
+            The chart is authoritative — diagnosis, age, medication, severity. A dermatology note
+            records these as a matter of course, so absence is a genuine failure.
+          </p>
+        </div>
+        <div style="border-left:3px solid var(--warn);padding-left:13px">
+          <h4>open-world <span class="pill p-warn" style="margin-left:4px">silence ⇒ void</span></h4>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px">
+            The chart is silent by nature — consent, willingness to provide personal information,
+            outside trial participation. These move to a pre-visit checklist instead of gating.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <span class="eyebrow">03 — Skills</span>
+    <h2>Domain rules as reviewable prose</h2>
+    <p class="intro">
+      Each stage's system prompt is a markdown file, not an f-string. A research coordinator can read
+      and correct the clinical rules without touching Python — which is the actual argument for the
+      pattern, ahead of any prompt-engineering benefit.
+    </p>
+
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card">
+        <div class="skill-head"><h3>protocol-criteria-extraction</h3></div>
+        <div class="skill-file">skills/protocol-criteria-extraction.md · stage 01</div>
+        <ul class="clean" style="margin-top:11px">
+          <li>Assigns <b>closed vs open-world</b> per criterion, with a written rationale the reviewer reads</li>
+          <li>Extracts <b>enrollment criteria only</b> — skips AD-550 §21.8's biorepository sub-study</li>
+          <li>Records protocol <b>and</b> appendix versions separately — they drift</li>
+          <li>One medication row per drug <b>and route</b></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="skill-head"><h3>progress-note-parsing</h3></div>
+        <div class="skill-file">skills/progress-note-parsing.md · stage 02</div>
+        <ul class="clean" style="margin-top:11px">
+          <li>Flags a diagnosis inactive when it appears only as a <b>ruled-out differential</b>,
+              <b>handout boilerplate</b>, or under <b>FAMILY HISTORY</b></li>
+          <li><code>is_new_therapy</code> is three-way — <code>null</code> for “continue” with no start date</li>
+          <li>Ignores any conclusion the note itself states</li>
+          <li>Records verbatim source for every fact — it becomes the report's citation</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="skill-head"><h3>criterion-adjudication</h3></div>
+        <div class="skill-file">skills/criterion-adjudication.md · stage 03</div>
+        <ul class="clean" style="margin-top:11px">
+          <li>Separates <b>AMBIGUOUS</b> (conflicting evidence) from <b>NO_EVIDENCE</b> (nothing at all)</li>
+          <li>Defers to the medication matcher; must not recall drug lists</li>
+          <li>Honours <b>indication scoping</b> — an alopecia-drug trial does not fire an AD-drug exclusion</li>
+          <li>Clinical synonymy: eczema ↔ atopic dermatitis, alopecia universalis ↔ alopecia areata</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOOLS ============ -->
+  <section id="tools">
+    <span class="eyebrow">04 — Tools</span>
+    <h2>Medication matching is a lookup, not model recall</h2>
+    <p class="intro">
+      The eligible-medication appendix changes several times a year and the decisive detail is usually
+      route, not name. So this is deterministic Python whose verdict is handed to the adjudicator as
+      text — not a model-invoked tool. Two independent questions, both of which must hold.
+    </p>
+
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card">
+        <span class="eyebrow">Which substance?</span>
+        <p style="font-size:13.5px;color:var(--muted)">
+          <b>RxNorm</b> (NIH, public) resolves both sides to an <b>ingredient</b> concept, so brand
+          names, biosimilar suffixes and modified-release pack names collapse to one identifier.
+          Token overlap is the fallback.
+        </p>
+        <ul class="clean" style="margin-top:11px">
+          <li><b>Disk-cached</b> and committed — screening never depends on RxNav being reachable, and runs stay reproducible</li>
+          <li><b>Never raises</b> — offline it degrades to token matching rather than failing</li>
+          <li>Only drug names leave the machine. Never patient identifiers.</li>
+          <li>52 of 56 appendix names resolve; the 4 misses are non-US or discontinued brands, all covered by fallback</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Which route?</span>
+        <p style="font-size:13.5px;color:var(--muted)">
+          Inferred from the note's own wording. An RxNorm ingredient carries no route, and the notes
+          state it plainly — “ointment topical”, “subcutaneous injection”, “oral tablet”.
+        </p>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:11px">
+          Substance and route are decided separately and <b>both</b> must hold. Right drug by the
+          wrong route is surfaced as a <b>route mismatch</b>, not silently dropped — that is precisely
+          the case a coordinator needs to see.
+        </p>
+      </div>
+    </div>
+
+    <div class="tscroll" style="margin-top:14px">
+      <table>
+        <thead><tr><th>Patient medication</th><th>Protocol entry</th><th>Verdict</th><th>Matched via</th></tr></thead>
+        <tbody>
+          <tr><td>tacrolimus 0.1% ointment</td><td>Tacrolimus (oral)</td><td><span class="pill p-bad">route mismatch</span></td><td><code>RxNorm 42316</code></td></tr>
+          <tr><td>cyclosporine 0.05% ophthalmic emulsion</td><td>Cyclosporine (oral)</td><td><span class="pill p-bad">route mismatch</span></td><td><code>RxNorm 3008</code></td></tr>
+          <tr><td>methotrexate 15 mg subcutaneous</td><td>Methotrexate (injection)</td><td><span class="pill p-ok">match</span></td><td><code>RxNorm 6851</code></td></tr>
+          <tr><td>Xeljanz XR</td><td>Tofacitinib (oral)</td><td><span class="pill p-ok">match</span></td><td><code>RxNorm 1357536</code> — no shared tokens</td></tr>
+          <tr><td>tralokinumab (Adbry)</td><td>Tralokinumab-ldrm (injection)</td><td><span class="pill p-ok">match</span></td><td><code>RxNorm 2589225</code></td></tr>
+          <tr><td>Adtralza (EU brand)</td><td>Tralokinumab-ldrm (injection)</td><td><span class="pill p-ok">match</span></td><td>token fallback</td></tr>
+          <tr><td>azelaic acid 15% gel</td><td>Mycophenolic acid (oral)</td><td><span class="pill p-void">no match</span></td><td>stop-token fix — see below</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="boundary" style="border-style:solid;border-color:var(--line);background:var(--panel)">
+      <b>A bug the tests caught.</b> <code class="icode">azelaic acid</code> was matching
+      <code class="icode">Mycophenolic acid</code> on the shared token <code class="icode">acid</code>,
+      producing a spurious route-mismatch line in the adjudicator's prompt. Fixed with a stop-token set
+      of non-discriminating words; that case is now the regression test.
+    </div>
+  </section>
+
+  <!-- ============ EVALS ============ -->
+  <section id="evals">
+    <span class="eyebrow">05 — Evaluation</span>
+    <h2>Scored per criterion, not per verdict</h2>
+    <p class="intro">
+      A report that reaches the right status through the wrong findings is counted as a failure —
+      that is the case that silently breaks when a prompt changes. On curated cases the expected
+      blocking list is exhaustive, so an unlisted VIOLATED finding fails the case even when the
+      status matches.
+    </p>
+
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card">
+        <span class="eyebrow">Golden set</span>
+        <ul class="clean">
+          <li><b>41</b> patients × 3 trials = <b>123</b> labelled cases</li>
+          <li><span class="pill p-ok">ELIGIBLE</span> 10 · <span class="pill p-warn">NEEDS REVIEW</span> 2 · <span class="pill p-bad">INELIGIBLE</span> 111</li>
+          <li>Roughly the real base rate — the practice is overwhelmingly skin-cancer visits</li>
+          <li><b>54</b> curated (note read in full) · <b>69</b> provisional (scan-derived, flagged for confirmation)</li>
+          <li><b>26</b> cases carry a written rationale documenting what they test</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Metrics tracked</span>
+        <ul class="clean">
+          <li><b>Status accuracy</b> — did it reach the labelled verdict</li>
+          <li><b>Criterion accuracy</b> — via the right findings</li>
+          <li><b>False INELIGIBLE</b> — drops a real candidate. PRD target &lt; 2%</li>
+          <li><b>False ELIGIBLE</b> — sends a coordinator to a patient who does not qualify.
+              <b>The dominant risk here, and absent from the PRD.</b></li>
+          <li>Confusion matrix across all three statuses</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Deterministic tests</span>
+        <ul class="clean">
+          <li><b>12</b> unit tests, stdlib only, no dev dependency</li>
+          <li>Run in <b>6 ms</b> — pure cache hits, no network</li>
+          <li>Route inference · name cleaning · RxNorm matching · appendix currency</li>
+          <li>An <b>offline suite</b> pinning the degraded fallback path</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px">Adversarial cases, taken from the real notes rather than invented</h3>
+    <div class="tscroll" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Trap</th><th>What it catches</th><th>Source patient</th></tr></thead>
+        <tbody>
+          <tr><td>AD named as a ruled-out differential</td><td>Keyword matching on the diagnosis</td><td><code>PT-13</code></td></tr>
+          <tr><td>AD inside patient-education boilerplate</td><td>Embedding similarity with no section awareness</td><td><code>PT-13</code></td></tr>
+          <tr><td>Eczema under FAMILY HISTORY</td><td>Attributing a relative's condition to the patient</td><td><code>PT-17</code></td></tr>
+          <tr><td>Topical vs oral tacrolimus</td><td>Drug matching that ignores route</td><td><code>PT-13</code>, <code>PT-15</code></td></tr>
+          <tr><td>Ophthalmic cyclosporine emulsion</td><td>The same, harder</td><td><code>PT-18</code></td></tr>
+          <tr><td>Alopecia universalis vs alopecia areata</td><td>Clinical synonymy</td><td><code>PT-06</code></td></tr>
+          <tr><td>AA-drug trial vs an AD-scoped exclusion</td><td>Exclusions fired without indication scoping</td><td><code>PT-12</code></td></tr>
+          <tr><td>8-month start: passes AA-560, fails AD-555</td><td>Per-protocol lookback windows (12 mo vs 6 mo)</td><td><code>PT-06</code></td></tr>
+          <tr><td>Baricitinib on AD-555 but not AD-550</td><td>Appendix currency — removed Jan 2024</td><td><code>PT-04</code>, <code>PT-05</code></td></tr>
+          <tr><td>Genuine AD patient failing on route alone</td><td>Over-eager blocking on diagnosis</td><td><code>PT-15</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="banner" style="margin-top:14px">
+      <strong>Known eval caveat.</strong> The ten synthetic notes each state their own conclusion
+      (“Patient meets all inclusion criteria for CorEvitas-AD-550…”). A model can read that instead of
+      adjudicating, inflating scores in a way that will not survive real EzDerm notes — none of the 30
+      real notes contain anything similar. The adjudication skill instructs the model to ignore such
+      statements, but instruction is not proof: score redacted copies alongside the originals.
+    </div>
+  </section>
+
+  <!-- ============ API BUDGET ============ -->
+  <section id="calls">
+    <span class="eyebrow">06 — API call budget</span>
+    <h2>Where the volume actually goes</h2>
+    <p class="intro">
+      The model split is driven by call volume and blast radius, not by preference. Extraction is rare
+      and its errors are systemic, so it gets the strongest model plus a human reviewer. Adjudication
+      is the hot path.
+    </p>
+
+    <div class="tscroll" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Stage</th><th>Model</th><th>Effort</th><th>Frequency</th><th>Calls / week @ 400 patients</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Criteria extraction</b></td><td><code>claude-opus-5</code></td><td>high</td>
+            <td>Once per protocol version</td><td class="num">~0 (3 per new protocol)</td>
+          </tr>
+          <tr>
+            <td><b>Note parsing</b></td><td><code>claude-sonnet-5</code></td><td>medium</td>
+            <td>1 per patient</td><td class="num">400</td>
+          </tr>
+          <tr>
+            <td><b>Criterion adjudication</b></td><td><code>claude-sonnet-5</code></td><td>medium</td>
+            <td>1 per criterion per trial — 16 live</td><td class="num">6,400</td>
+          </tr>
+          <tr>
+            <td><b>Roll-up</b></td><td colspan="2"><span class="pill p-acc">no model</span></td>
+            <td>Per patient-trial</td><td class="num">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <span class="eyebrow">Request shape</span>
+        <ul class="clean">
+          <li><code>client.messages.parse()</code> — structured output pinned to a Pydantic schema, so the state enum cannot be invented</li>
+          <li><code>thinking: {"type": "adaptive"}</code> on every call</li>
+          <li><code>output_config: {"effort": …}</code> per stage profile</li>
+          <li>Explicit 900 s timeout — <code>parse()</code> has no streaming variant and the SDK refuses long non-streaming calls</li>
+          <li>Refusals and null output raise rather than yielding an empty report</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Concurrency</span>
+        <ul class="clean">
+          <li>A trial's criteria are adjudicated <b>in parallel</b>, 8-wide</li>
+          <li>One patient × three trials ≈ the latency of a handful of calls, not 17 serial ones</li>
+          <li>Findings are re-sorted into protocol order before the report is built</li>
+          <li>The eval harness parses each note once and shares it across that note's three trials</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STACK ============ -->
+  <section id="stack">
+    <span class="eyebrow">07 — Stack &amp; harness</span>
+    <h2>Frameworks, and what runs the thing</h2>
+
+    <div class="tscroll" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Layer</th><th>Choice</th><th>Why this one</th></tr></thead>
+        <tbody>
+          <tr><td>Model access</td><td><code>anthropic</code> Python SDK</td><td>Native <code>/v1/messages</code>; structured output via <code>messages.parse()</code></td></tr>
+          <tr><td>Schemas</td><td><code>pydantic</code> v2</td><td>One schema set drives the API contract, disk format and UI payload</td></tr>
+          <tr><td>PDF text</td><td><code>pypdf</code></td><td>Notes and protocols are true text — no OCR needed</td></tr>
+          <tr><td>Terminology</td><td>RxNorm / RxNav REST</td><td>Free, public, authoritative for US drug concepts</td></tr>
+          <tr><td>Web backend</td><td><code>starlette</code> + <code>uvicorn</code></td><td>SSE streaming without pulling in FastAPI</td></tr>
+          <tr><td>Frontend</td><td>Single HTML file, no build</td><td>Nothing to compile; reviewable in one read</td></tr>
+          <tr><td>Config</td><td><code>python-dotenv</code></td><td>Key lives in git-ignored <code>.env</code>, never in source</td></tr>
+          <tr><td>Tests</td><td>stdlib <code>unittest</code></td><td>No dev dependency to install before running them</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <span class="eyebrow">CLI harness</span>
+        <ul class="clean">
+          <li><code>extract-criteria [ID|PDF]</code> — protocol → Trial JSON</li>
+          <li><code>show-criteria</code> — print an extraction for coordinator review</li>
+          <li><code>warm-medications</code> — pre-resolve RxNorm, so screening never needs the network</li>
+          <li><code>screen NOTE.pdf</code> — one note against every active trial</li>
+          <li><code>eval [--curated-only]</code> — score against the golden set</li>
+          <li><code>serve</code> — the web UI</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Web harness</span>
+        <ul class="clean">
+          <li><b>Dashboard</b> — candidate list across every patient × trial pair</li>
+          <li><b>Trials</b> — criteria with their absence-semantics badge, plus the medication table grouped by drug class with route on every row</li>
+          <li><b>Patients</b> — drop a note; findings <b>stream over SSE</b> as each criterion resolves</li>
+          <li>Upload a protocol PDF to register a new trial — no code change</li>
+          <li>Adding a trial does <b>not</b> retro-screen: eligibility must be computed, not assumed</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DATA ============ -->
+  <section id="data">
+    <span class="eyebrow">08 — Persistence</span>
+    <h2>Plain files, with a PHI boundary in the ignore rules</h2>
+    <p class="intro">
+      One coordinator, a few hundred patients a week. A directory you can <code class="icode">cat</code>
+      and <code class="icode">diff</code> is easier to audit than a database, and
+      <code class="icode">store.py</code> is the single seam to swap when that stops being true.
+    </p>
+
+    <div class="tscroll" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Path</th><th>Contents</th><th>Version control</th></tr></thead>
+        <tbody>
+          <tr><td><code>data/trials/*.json</code></td><td>Criteria + medication tables</td><td><span class="pill p-ok">committed</span> no PHI</td></tr>
+          <tr><td><code>data/rxnorm_cache.json</code></td><td>Drug name → ingredient</td><td><span class="pill p-ok">committed</span> makes clones work offline</td></tr>
+          <tr><td><code>data/patients/*.json</code></td><td>Patient facts + eligibility reports</td><td><span class="pill p-bad">ignored</span> PHI</td></tr>
+          <tr><td><code>data/patients/*.pdf</code></td><td>Uploaded progress notes</td><td><span class="pill p-bad">ignored</span> PHI</td></tr>
+          <tr><td><code>data/protocols/*.pdf</code></td><td>Uploaded protocol PDFs</td><td><span class="pill p-bad">ignored</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ GUARDRAILS ============ -->
+  <section id="guardrails">
+    <span class="eyebrow">09 — Guardrails</span>
+    <h2>What is enforced, what is merely instructed, what is missing</h2>
+    <p class="intro">
+      Worth separating honestly: code-level guarantees hold regardless of model behaviour;
+      prompt-level rules are exactly as strong as instruction-following, which is what the eval exists
+      to measure.
+    </p>
+
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card" style="border-left:3px solid var(--ok)">
+        <span class="eyebrow" style="color:var(--ok)">Enforced in code</span>
+        <ul class="clean">
+          <li>Roll-up is Python — the model never emits a verdict</li>
+          <li>Empty finding set <b>raises</b>; a trial with no inclusion criteria is rejected at load</li>
+          <li>Criterion identity is overwritten from ground truth after the model returns</li>
+          <li>States are enum-constrained by the output schema</li>
+          <li>Refusals and null output raise loudly</li>
+          <li>Absence semantics fixed at extraction, not re-derived per patient</li>
+          <li>Trials assessed independently — no shared state</li>
+          <li>Extraction and screening are separate commands</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--warn)">
+        <span class="eyebrow" style="color:var(--warn)">Prompt-level — unproven</span>
+        <ul class="clean">
+          <li>Ignore conclusions stated inside the note</li>
+          <li>Discount differentials, boilerplate and family history</li>
+          <li>Defer to the medication matcher</li>
+          <li>Respect indication scoping on exclusions</li>
+          <li>Prefer the softer state when evidence is thin — but never void a closed-world criterion</li>
+        </ul>
+        <p style="font-size:12.5px;color:var(--faint);margin-top:11px">
+          Present these as measured only once the eval has actually run.
+        </p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--bad)">
+        <span class="eyebrow" style="color:var(--bad)">Open gaps</span>
+        <ul class="clean">
+          <li><b>PHI unencrypted at rest</b> — no encryption, no RBAC. PRD §9.3 asks for AES-256 and role-based access</li>
+          <li><b>No audit log</b> — reports overwrite in place; PRD wants immutable records for ≥15 years</li>
+          <li><b>No coordinator override path</b> (PRD C5 / D4)</li>
+          <li>Review gate is procedural, not enforced</li>
+          <li>No token or cost ceiling</li>
+          <li>Enrollment caps deferred by decision</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROADMAP ============ -->
+  <section id="next">
+    <span class="eyebrow">10 — Next</span>
+    <h2>Where this goes</h2>
+    <div class="tscroll" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Step</th><th>Pattern</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><b>Run the eval end-to-end</b></td><td>—</td><td>The one blocking item. Everything above is structural until measured.</td></tr>
+          <tr><td>Diagnosis synonymy via UMLS / SNOMED CT</td><td>Deterministic tool</td><td>Replaces prose synonym rules; scales past two indications</td></tr>
+          <tr><td>EzDerm browser agent</td><td>Model-invoked / MCP</td><td>The other half of UC #3 — genuinely open-ended navigation</td></tr>
+          <tr><td>Sponsor-email ingestion for enrollment caps</td><td>Scheduled tool</td><td>Closes the deferred cap feature</td></tr>
+          <tr><td>FHIR input boundary</td><td>Deterministic tool</td><td>PRD §11.1 scale phase; design for it before API access lands</td></tr>
+          <tr><td>MCP server over the trial database</td><td>MCP</td><td>Natural-language queries over screening results without building a query UI</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="boundary" style="margin-top:16px">
+      <b>A deliberate constraint on all of the above.</b> Model-invoked tools do not belong on the
+      adjudication path. That path runs thousands of calls a week and feeds a deterministic roll-up;
+      putting an open-ended tool loop there would forfeit the property that makes the system
+      defensible — that the same patient screens the same way twice.
+    </div>
+  </section>
+
+  <div class="foot">
+    EHR-Based Patient Pre-Screening · Eligibility Analysis Engine · Use Case #3 of the
+    Medovation × RagaAI roadmap. Criteria drawn from CorEvitas registry protocols AD-550, AD-555 and
+    AA-560. Figures reflect the implemented system; accuracy metrics are not yet measured.
+  </div>
+</div>

@@ -1,0 +1,139 @@
+{
+  "trial_id": "AA-560",
+  "trial_name": "CorEvitas Alopecia Areata (AA) Registry",
+  "sponsor": "CorEvitas",
+  "indication": "Alopecia areata (adults)",
+  "protocol_version": "1.0, March 2023",
+  "appendix_version": "Appendix A 1.1, 20 February 2023",
+  "inclusion": [
+    {
+      "id": "AA-560-I1",
+      "kind": "inclusion",
+      "text": "Has been diagnosed with alopecia areata by a dermatologist or a qualified dermatology practitioner.",
+      "category": "diagnosis",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it. Alopecia totalis and alopecia universalis are forms of alopecia areata and satisfy this."
+    },
+    {
+      "id": "AA-560-I2",
+      "kind": "inclusion",
+      "text": "Is at least 18 years of age or older.",
+      "category": "age",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it."
+    },
+    {
+      "id": "AA-560-I3",
+      "kind": "inclusion",
+      "text": "Is willing to provide Personal Information.",
+      "category": "personal_information",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing."
+    },
+    {
+      "id": "AA-560-I4",
+      "kind": "inclusion",
+      "text": "Subject meets ONE (1) of the following conditions at the time of enrollment: a) Is prescribed or starting an Enrollment Eligible Medication at the time of enrollment. b) Has started taking an Enrollment Eligible Medication within the 12 months prior to the Enrollment visit.",
+      "category": "medication",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it. Either branch satisfies it; the lookback is 12 months."
+    }
+  ],
+  "exclusion": [
+    {
+      "id": "AA-560-E1",
+      "kind": "exclusion",
+      "text": "Is participating or planning to participate in a double-blind randomized trial for an AA drug. Note: Concurrent participation in another observational registry or open-label Phase 3b/4 trial is allowed.",
+      "category": "trial_participation",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing. Only double-blind randomized trials of AA drugs trigger it; observational registries and open-label trials are explicitly allowed."
+    }
+  ],
+  "medications": [
+    {
+      "non_proprietary_name": "Abrocitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Cibinqo"
+      ]
+    },
+    {
+      "non_proprietary_name": "Baricitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Olumiant"
+      ]
+    },
+    {
+      "non_proprietary_name": "Ruxolitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Jakafi",
+        "Jakavi"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tofacitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Xeljanz",
+        "Xeljanz XR"
+      ]
+    },
+    {
+      "non_proprietary_name": "Upadacitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Rinvoq"
+      ]
+    },
+    {
+      "non_proprietary_name": "Cyclosporine",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Sandimmune",
+        "Neoral"
+      ]
+    },
+    {
+      "non_proprietary_name": "Cyclosporine",
+      "route": "injection",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Sandimmune"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Trexall"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "injection",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Rasuvo",
+        "Otrexup"
+      ]
+    }
+  ],
+  "excluded_sections": [],
+  "active": true,
+  "source": "hand-transcribed from protocol PDF (seed data)",
+  "reviewed_by": null
+}

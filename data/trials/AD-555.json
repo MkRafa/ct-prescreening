@@ -1,0 +1,227 @@
+{
+  "trial_id": "AD-555",
+  "trial_name": "CorEvitas International Adolescent Atopic Dermatitis Registry",
+  "sponsor": "CorEvitas",
+  "indication": "Moderate to severe atopic dermatitis (adolescents 12\u201315)",
+  "protocol_version": "1.1, 22 February 2024",
+  "appendix_version": "Appendix A 1.1, 22 February 2024",
+  "inclusion": [
+    {
+      "id": "AD-555-I1",
+      "kind": "inclusion",
+      "text": "Has been diagnosed with moderate to severe atopic dermatitis by a dermatologist or a qualified dermatology practitioner.",
+      "category": "diagnosis",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it. The severity qualifier is part of the criterion: an unqualified atopic dermatitis diagnosis does not satisfy it."
+    },
+    {
+      "id": "AD-555-I2",
+      "kind": "inclusion",
+      "text": "Is 12 \u2013 15 years of age at the time of enrollment.",
+      "category": "age",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it."
+    },
+    {
+      "id": "AD-555-I3",
+      "kind": "inclusion",
+      "text": "Has been prescribed a new commercially available advanced therapy and/or conventional systemic therapy for the treatment of moderate to severe AD in adolescents in the context of routine clinical care that is consistent with local prescribing guidelines. A new therapy is a medication that the subject has never taken before. a) At the time of registry enrollment, OR b) Within 6 months prior to registry enrollment.",
+      "category": "medication",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it. Lookback here is 6 months, not the 12 used by AD-550 and AA-560."
+    }
+  ],
+  "exclusion": [
+    {
+      "id": "AD-555-E1",
+      "kind": "exclusion",
+      "text": "Is participating or planning to participate in a blinded clinical trial for an AD drug.",
+      "category": "trial_participation",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing. Scoped to AD drugs \u2014 a blinded trial of an alopecia areata drug does not trigger it."
+    },
+    {
+      "id": "AD-555-E2",
+      "kind": "exclusion",
+      "text": "Is unwilling or unable to provide standing height measurements.",
+      "category": "procedure_willingness",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing."
+    }
+  ],
+  "medications": [
+    {
+      "non_proprietary_name": "Dupilumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Dupixent"
+      ]
+    },
+    {
+      "non_proprietary_name": "Ixekizumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Taltz"
+      ]
+    },
+    {
+      "non_proprietary_name": "Omalizumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Xolair"
+      ]
+    },
+    {
+      "non_proprietary_name": "Risankizumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Skyrizi"
+      ]
+    },
+    {
+      "non_proprietary_name": "Secukinumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Cosentyx"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tralokinumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Adbry",
+        "Adtralza"
+      ]
+    },
+    {
+      "non_proprietary_name": "Ustekinumab",
+      "route": "injection",
+      "drug_class": "Advanced Biologic Therapies",
+      "brand_names": [
+        "Stelara"
+      ]
+    },
+    {
+      "non_proprietary_name": "Abrocitinib",
+      "route": "oral",
+      "drug_class": "Advanced Non-biologic Therapies",
+      "brand_names": [
+        "Cibinqo"
+      ]
+    },
+    {
+      "non_proprietary_name": "Apremilast",
+      "route": "oral",
+      "drug_class": "Advanced Non-biologic Therapies",
+      "brand_names": [
+        "Otezla"
+      ]
+    },
+    {
+      "non_proprietary_name": "Baricitinib",
+      "route": "oral",
+      "drug_class": "Advanced Non-biologic Therapies",
+      "brand_names": [
+        "Olumiant"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tofacitinib",
+      "route": "oral",
+      "drug_class": "Advanced Non-biologic Therapies",
+      "brand_names": [
+        "Xeljanz",
+        "Xeljanz XR"
+      ]
+    },
+    {
+      "non_proprietary_name": "Upadacitinib",
+      "route": "oral",
+      "drug_class": "Advanced Non-biologic Therapies",
+      "brand_names": [
+        "Rinvoq"
+      ]
+    },
+    {
+      "non_proprietary_name": "Azathioprine",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Azasan",
+        "Imuran"
+      ]
+    },
+    {
+      "non_proprietary_name": "Cyclosporine",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Gengraf",
+        "Neoral",
+        "Sandimmune"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Otrexup",
+        "Rasuvo",
+        "Trexall",
+        "Xatmep"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "injection",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Otrexup",
+        "Rasuvo"
+      ]
+    },
+    {
+      "non_proprietary_name": "Mycophenolate mofetil",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "CellCept"
+      ]
+    },
+    {
+      "non_proprietary_name": "Mycophenolic acid",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Myfortic"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tacrolimus",
+      "route": "oral",
+      "drug_class": "Conventional Systemic Therapies",
+      "brand_names": [
+        "Astagraf XL",
+        "Envarsus XR",
+        "Hecoria",
+        "Prograf"
+      ]
+    }
+  ],
+  "excluded_sections": [],
+  "active": true,
+  "source": "hand-transcribed from protocol PDF (seed data)",
+  "reviewed_by": null
+}

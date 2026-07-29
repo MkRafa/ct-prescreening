@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+data/patients/
+data/reports/
+data/protocols/
+
+# Re-identification key for the golden set — never publish
+evals/patient_map.local.json
+*.local.json
+.DS_Store

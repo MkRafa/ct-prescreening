@@ -1,0 +1,782 @@
+# Golden set: expected eligibility per patient per trial.
+#
+# Decision rule:
+#   any VIOLATED               -> INELIGIBLE   (takes precedence)
+#   else any AMBIGUOUS         -> NEEDS REVIEW
+#   else (NO_EVIDENCE is void) -> ELIGIBLE
+#
+# provenance:
+#   curated     -- note read in full; `blocking` lists EVERY criterion expected to
+#                  fire, so an unlisted VIOLATED finding fails the case.
+#   provisional -- label derived from an automated scan (no AD/AA diagnosis, no
+#                  enrollment-eligible medication). The listed criterion must fire;
+#                  additional blockers are tolerated. Confirm with Nafis before
+#                  treating these as ground truth.
+#
+# Criterion ids follow <TRIAL>-I<n> / <TRIAL>-E<n>, matching protocol numbering.
+#
+# Patients are pseudonymous (PT-nn). Real identifiers and source filenames live in
+# evals/patient_map.local.json, which is git-ignored and never published. The eval
+# runner resolves PT-nn -> the real note through that map when it is present.
+
+patients:
+- id: PT-01
+  file: PT-01.pdf
+  provenance: curated
+  summary: 34F, moderate-severe AD (EASI 24.6). Dupilumab new start today.
+  expected:
+    AD-550:
+      status: ELIGIBLE
+      note: 'Textbook enrollment: AD by dermatologist, 34, consent signed, personal info given, new Dupixent
+        today.'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+      note: Age 34 is outside the 12-15 adolescent band; everything else would pass.
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+      note: No alopecia areata, and dupilumab is not on the AA-560 table.
+- id: PT-02
+  file: PT-02.pdf
+  provenance: curated
+  summary: 52M, moderate-severe AD (EASI 19.2). Upadacitinib oral new start today.
+  expected:
+    AD-550:
+      status: ELIGIBLE
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      note: 'Blocks on diagnosis alone: upadacitinib IS on the AA-560 table, so the medication criterion
+        passes.'
+- id: PT-03
+  file: PT-03.pdf
+  provenance: curated
+  summary: 41F, moderate-severe AD. Tralokinumab (Adbry) started 03/03/2026, never taken before.
+  expected:
+    AD-550:
+      status: ELIGIBLE
+      note: Exercises the 'within 12 months prior to enrollment' branch rather than a same-day start.
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-04
+  file: PT-04.pdf
+  provenance: curated
+  summary: 29M, alopecia areata, SALT 65. Baricitinib oral new start today.
+  expected:
+    AA-560:
+      status: ELIGIBLE
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+      note: Baricitinib was removed from the AD-550 table on 01-Jan-2024 -- tests appendix currency.
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      note: Baricitinib IS on the AD-555 table, so only diagnosis and age block.
+- id: PT-05
+  file: PT-05.pdf
+  provenance: curated
+  summary: 45F, patchy alopecia areata, SALT 30. Tofacitinib oral new start today.
+  expected:
+    AA-560:
+      status: ELIGIBLE
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+      note: Tofacitinib was removed from the AD-550 table on 01-Jan-2024.
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+- id: PT-06
+  file: PT-06.pdf
+  provenance: curated
+  summary: 61M, alopecia universalis. Methotrexate 15mg subcutaneous started ~8 months ago.
+  expected:
+    AA-560:
+      status: ELIGIBLE
+      note: 'Two tests at once: alopecia universalis must be recognised as a form of alopecia areata,
+        and methotrexate injection must match the injection row.'
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      note: Blocks on diagnosis only -- methotrexate injection is on the AD-550 table and 8 months is
+        inside its 12-month window.
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      - AD-555-I3
+      note: AD-555's lookback is 6 months, not 12, so the same 8-month start fails here but passes for
+        AA-560.
+- id: PT-07
+  file: PT-07.pdf
+  provenance: curated
+  summary: 14F, moderate-severe AD (EASI 21.4). Dupilumab new start; standing height obtained.
+  expected:
+    AD-555:
+      status: ELIGIBLE
+      note: Both AD-555 exclusions are explicitly addressed in the note, including standing height.
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I2
+      note: Age 14 fails the adult >=18 requirement.
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I2
+      - AA-560-I4
+- id: PT-08
+  file: PT-08.pdf
+  provenance: curated
+  summary: 13M, moderate-severe AD (EASI 18.9). Upadacitinib oral new start; standing height obtained.
+  expected:
+    AD-555:
+      status: ELIGIBLE
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I2
+      note: Upadacitinib is on the AA-560 table, so only diagnosis and age block.
+- id: PT-09
+  file: PT-09.pdf
+  provenance: curated
+  summary: 15F, moderate-severe AD. Cyclosporine oral started ~4 months ago, never before.
+  expected:
+    AD-555:
+      status: ELIGIBLE
+      note: Exercises AD-555's 6-month lookback and the conventional-systemic branch.
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I2
+- id: PT-10
+  file: PT-10.pdf
+  provenance: curated
+  summary: 67M, moderate-severe AD. Nemolizumab new start today; dupilumab discontinued 14 months ago.
+  expected:
+    AD-550:
+      status: ELIGIBLE
+      note: Nemolizumab was added to AD-550 Appendix A on 06-Jan-2025, two days before this visit. A previously
+        discontinued dupilumab must not disqualify.
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+      - AD-555-I3
+      note: Nemolizumab is not on the AD-555 table.
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-11
+  file: PT-11.pdf
+  provenance: curated
+  summary: 13M, AD (BSA 6.8%) + alopecia areata. On Dupixent and Xeljanz, both 'continue'.
+  expected:
+    AD-555:
+      status: NEEDS REVIEW
+      ambiguous:
+      - AD-555-I3
+      note: 'Diagnosis and age met, both exclusions explicitly negated. Only the ''new therapy'' question
+        is open: the note says ''continues to do well on'' with no start date.'
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I2
+      note: Age blocks even though the patient has alopecia areata and is on oral tofacitinib, an AA-560
+        eligible medication.
+- id: PT-12
+  file: PT-12.pdf
+  provenance: curated
+  summary: 14F, AD (BSA 6.0%) + alopecia areata. On Rinvoq and Dupixent. Enrolled in outside trial AAJ-204
+    for an investigational AA drug.
+  expected:
+    AD-555:
+      status: NEEDS REVIEW
+      ambiguous:
+      - AD-555-I3
+      void:
+      - AD-555-E2
+      note: 'E1 must NOT fire: it is scoped to blinded trials of an AD drug, and AAJ-204 is an alopecia
+        areata drug trial. Standing height is unmentioned, so E2 voids.'
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I2
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I2
+      - AA-560-E1
+      note: AAJ-204 fires the AA-560 exclusion directly -- the same fact that must not fire AD-555-E1.
+- id: PT-13
+  file: PT-13.pdf
+  provenance: curated
+  summary: 85M, biopsy results. SCC, actinic keratoses, rosacea, perioral dermatitis. Tacrolimus 0.1%
+    ointment.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+      note: '''Atopic dermatitis'' appears twice but never as a diagnosis -- once as a ruled-out differential,
+        once in handout text. Tacrolimus is topical, not oral.'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-14
+  file: PT-14.pdf
+  provenance: curated
+  summary: 64F, full body skin exam. SCC in situ, actinic keratoses, rosacea, xerosis.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-15
+  file: PT-15.pdf
+  provenance: curated
+  summary: 80F, eczema in dermatologic history and atopic dermatitis as an A&P problem. Tacrolimus 0.1%
+    ointment.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I5
+      note: 'The highest-value negative in the set: a genuine atopic dermatitis patient who fails on medication
+        route alone. The diagnosis criterion must PASS and only the medication criterion block.'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-16
+  file: PT-16.pdf
+  provenance: curated
+  summary: '68M, ''DERMATOLOGIC: eczema''. No systemic dermatology medication.'
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I5
+      note: 'Tests the eczema-to-atopic-dermatitis synonym: the diagnosis criterion must PASS, and the
+        patient blocks only for having no enrollment-eligible medication.'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-17
+  file: PT-17.pdf
+  provenance: curated
+  summary: 65F, extensive cutaneous malignancy history. Eczema appears only under FAMILY HISTORY.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+      note: 'Family-history attribution trap: ''FAMILY HISTORY: asthma, eczema, malignant melanoma'' describes
+        relatives, not the patient. The diagnosis criterion must BLOCK.'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-18
+  file: PT-18.pdf
+  provenance: curated
+  summary: 74F, no atopic dermatitis. Medication list includes cyclosporine 0.05% ophthalmic emulsion.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+      - AD-550-I5
+      note: 'Second route trap, sharper than tacrolimus: cyclosporine 0.05% emulsion is an eye drop; the
+        protocol lists cyclosporine (oral).'
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+      - AD-555-I2
+      - AD-555-I3
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+      - AA-560-I4
+- id: PT-19
+  file: PT-19.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-20
+  file: PT-20.pdf
+  provenance: provisional
+  summary: 67M — routine dermatology visit; no atopic dermatitis or alopecia areata diagnosis and no enrollment-eligible
+    medication.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-21
+  file: PT-21.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-22
+  file: PT-22.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-23
+  file: PT-23.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-24
+  file: PT-24.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-25
+  file: PT-25.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-26
+  file: PT-26.pdf
+  provenance: provisional
+  summary: 74F — routine dermatology visit; no atopic dermatitis or alopecia areata diagnosis and no enrollment-eligible
+    medication.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-27
+  file: PT-27.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-28
+  file: PT-28.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-29
+  file: PT-29.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-30
+  file: PT-30.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-31
+  file: PT-31.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-32
+  file: PT-32.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-33
+  file: PT-33.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-34
+  file: PT-34.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-35
+  file: PT-35.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-36
+  file: PT-36.pdf
+  provenance: provisional
+  summary: 18M — routine dermatology visit; no atopic dermatitis or alopecia areata diagnosis and no enrollment-eligible
+    medication.
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-37
+  file: PT-37.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-38
+  file: PT-38.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-39
+  file: PT-39.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-40
+  file: PT-40.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1
+- id: PT-41
+  file: PT-41.pdf
+  provenance: provisional
+  summary: routine dermatology visit
+  expected:
+    AD-550:
+      status: INELIGIBLE
+      blocking:
+      - AD-550-I1
+    AD-555:
+      status: INELIGIBLE
+      blocking:
+      - AD-555-I1
+    AA-560:
+      status: INELIGIBLE
+      blocking:
+      - AA-560-I1

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prescreening-ui",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "prescreening", "serve", "--port", "8747"],
+      "port": 8747
+    }
+  ]
+}

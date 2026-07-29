@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-Screening — Eligibility Engine</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #fbfcfd;
+    --ink: #16191d;
+    --muted: #667085;
+    --faint: #98a2b3;
+    --line: #e4e7ec;
+    --line-soft: #f0f2f5;
+    --accent: #2f5bd8;
+    --accent-soft: #eef2fd;
+    --green: #17803d;
+    --green-bg: #e9f7ee;
+    --red: #b42318;
+    --red-bg: #fdeceb;
+    --amber: #a15c07;
+    --amber-bg: #fdf4e3;
+    --void: #667085;
+    --void-bg: #f2f4f7;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --panel: #161a20; --panel-2: #1b1f26; --ink: #e7ebf0;
+      --muted: #98a2b3; --faint: #6b7686; --line: #262c35; --line-soft: #1e242c;
+      --accent: #7d9bf0; --accent-soft: #1b2333;
+      --green: #5ed88a; --green-bg: #14291d;
+      --red: #f79a92; --red-bg: #2c1a19;
+      --amber: #e8b563; --amber-bg: #2b2216;
+      --void: #98a2b3; --void-bg: #1e242c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.011em; }
+  a { color: var(--accent); }
+
+  /* layout */
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--panel);
+    border-bottom: 1px solid var(--line); padding: 0 22px;
+    display: flex; align-items: center; gap: 26px; height: 56px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 9px; }
+  .brand strong { font-size: 15px; }
+  .brand span { color: var(--faint); font-size: 12px; }
+  nav { display: flex; gap: 2px; margin-left: auto; }
+  nav button {
+    background: none; border: 0; padding: 7px 13px; border-radius: 7px;
+    color: var(--muted); font: inherit; font-weight: 500; cursor: pointer;
+  }
+  nav button:hover { background: var(--line-soft); color: var(--ink); }
+  nav button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+  main { padding: 22px; max-width: 1240px; margin: 0 auto; }
+  .view[hidden] { display: none; }
+
+  /* cards */
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .card + .card { margin-top: 14px; }
+  .card-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--line-soft);
+    display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+  }
+  .card-body { padding: 16px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px; }
+  .stat b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 12px; }
+
+  /* badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+    border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+  .badge.ELIGIBLE, .st-satisfied { color: var(--green); background: var(--green-bg); }
+  .badge.INELIGIBLE, .st-violated { color: var(--red); background: var(--red-bg); }
+  .badge.NEEDS.REVIEW, .badge.needs-review, .st-ambiguous { color: var(--amber); background: var(--amber-bg); }
+  .st-no_evidence { color: var(--void); background: var(--void-bg); }
+  .pill {
+    display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 11px;
+    background: var(--void-bg); color: var(--muted); font-weight: 500;
+  }
+  .pill.closed { background: var(--red-bg); color: var(--red); }
+  .pill.open { background: var(--amber-bg); color: var(--amber); }
+  .pill.route { font-family: var(--mono); font-size: 10.5px; }
+  .pill.on { background: var(--green-bg); color: var(--green); }
+  .pill.off { background: var(--void-bg); color: var(--faint); }
+
+  /* buttons */
+  button.btn {
+    background: var(--accent); color: #fff; border: 0; border-radius: 7px;
+    padding: 8px 15px; font: inherit; font-weight: 500; cursor: pointer;
+  }
+  button.btn:hover { filter: brightness(1.07); }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 7px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  button.ghost:hover { border-color: var(--faint); color: var(--ink); }
+
+  /* dropzone */
+  .drop {
+    border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 26px;
+    text-align: center; color: var(--muted); cursor: pointer; background: var(--panel-2);
+    transition: border-color .12s, background .12s;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .drop strong { display: block; color: var(--ink); margin-bottom: 3px; font-weight: 600; }
+  .drop.over strong { color: var(--accent); }
+
+  /* progress log */
+  .log {
+    font-family: var(--mono); font-size: 12px; background: var(--panel-2);
+    border: 1px solid var(--line-soft); border-radius: 8px; padding: 11px 13px;
+    max-height: 220px; overflow-y: auto; margin-top: 12px;
+  }
+  .log div { padding: 1.5px 0; color: var(--muted); }
+  .log div.err { color: var(--red); }
+  .bar { height: 4px; background: var(--line-soft); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+
+  /* tables & lists */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--faint); font-weight: 600; padding: 9px 16px; border-bottom: 1px solid var(--line-soft);
+  }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: var(--panel-2); }
+
+  /* criteria */
+  .crit { padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .crit:last-child { border-bottom: 0; }
+  .crit-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .crit-id { font-family: var(--mono); font-size: 11.5px; color: var(--accent); font-weight: 600; }
+  .crit-text { color: var(--ink); }
+  .crit-why { color: var(--faint); font-size: 12.5px; margin-top: 4px; font-style: italic; }
+  .crit-ev { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .crit-ev b { color: var(--faint); font-weight: 500; }
+
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); font-size: 12.5px; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--faint); }
+  .row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .spacer { margin-left: auto; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .scroll-x { overflow-x: auto; }
+  .spin {
+    width: 13px; height: 13px; border: 2px solid var(--line);
+    border-top-color: var(--accent); border-radius: 50%;
+    display: inline-block; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  dialog {
+    border: 1px solid var(--line); border-radius: 12px; padding: 0; max-width: 940px;
+    width: calc(100% - 40px); background: var(--panel); color: var(--ink);
+    max-height: 88vh; overflow: auto;
+  }
+  dialog::backdrop { background: rgba(10,12,16,.5); backdrop-filter: blur(2px); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <strong>Pre-Screening</strong>
+    <span>Eligibility Engine</span>
+  </div>
+  <nav>
+    <button data-view="dashboard" aria-selected="true">Dashboard</button>
+    <button data-view="trials" aria-selected="false">Trials</button>
+    <button data-view="patients" aria-selected="false">Patients</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Dashboard -->
+  <section class="view" id="view-dashboard">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="card-head"><h3>Candidate list</h3>
+        <span class="faint">Every patient × trial assessment, most recent first</span></div>
+      <div class="scroll-x"><table id="candidates"><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Trials -->
+  <section class="view" id="view-trials" hidden>
+    <div class="card">
+      <div class="card-head"><h3>Add a trial</h3>
+        <span class="faint">Protocol PDF → inclusion/exclusion criteria + eligible-medication table</span></div>
+      <div class="card-body">
+        <div class="drop" id="trial-drop">
+          <strong>Drop a protocol PDF here, or click to choose</strong>
+          Extraction uses <span id="ext-model" class="mono">the extraction model</span> and is reviewed before screening
+        </div>
+        <input type="file" id="trial-file" accept="application/pdf" hidden>
+        <div class="bar" id="trial-bar" hidden><i></i></div>
+        <div class="log" id="trial-log" hidden></div>
+      </div>
+    </div>
+    <div id="trial-list"></div>
+  </section>
+
+  <!-- Patients -->
+  <section class="view" id="view-patients" hidden>
+    <div class="card">
+      <div class="card-head"><h3>Add a patient</h3>
+        <span class="faint">Progress note PDF → screened against every active trial immediately</span></div>
+      <div class="card-body">
+        <div class="drop" id="patient-drop">
+          <strong>Drop a progress note PDF here, or click to choose</strong>
+          Findings appear as each criterion resolves
+        </div>
+        <input type="file" id="patient-file" accept="application/pdf" multiple hidden>
+        <div class="bar" id="patient-bar" hidden><i></i></div>
+        <div class="log" id="patient-log" hidden></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Patients</h3>
+        <span class="faint" id="patient-count"></span>
+        <span class="spacer"></span>
+        <button class="ghost" id="rescreen-all">Re-screen all</button>
+      </div>
+      <div class="scroll-x"><table id="patients"><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="modal"><div id="modal-body"></div></dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badgeClass = s => s === 'NEEDS REVIEW' ? 'needs-review' : s;
+const badge = s => `<span class="badge ${badgeClass(s)}">${esc(s)}</span>`;
+
+let TRIALS = [], PATIENTS = [];
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+function show(view) {
+  document.querySelectorAll('nav button').forEach(b =>
+    b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  document.querySelectorAll('.view').forEach(v =>
+    v.hidden = v.id !== 'view-' + view);
+}
+
+/* ---------- SSE upload helper ---------- */
+function sseUpload(url, formData, handlers) {
+  return fetch(url, { method: 'POST', body: formData }).then(async res => {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const chunks = buffer.split('\n\n');
+      buffer = chunks.pop();
+      for (const chunk of chunks) {
+        const ev = /^event: (.+)$/m.exec(chunk);
+        const dt = /^data: (.+)$/m.exec(chunk);
+        if (ev && dt) (handlers[ev[1]] || (() => {}))(JSON.parse(dt[1]));
+      }
+    }
+  });
+}
+
+function logger(logEl, barEl) {
+  logEl.hidden = false; logEl.innerHTML = '';
+  if (barEl) { barEl.hidden = false; barEl.querySelector('i').style.width = '0'; }
+  return {
+    say(msg, isErr) {
+      const line = el('div', isErr ? 'err' : '', esc(msg));
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    },
+    progress(done, total) {
+      if (barEl) barEl.querySelector('i').style.width = (100 * done / total) + '%';
+    }
+  };
+}
+
+/* ---------- dropzone wiring ---------- */
+function dropzone(dropEl, inputEl, onFiles) {
+  dropEl.onclick = () => inputEl.click();
+  inputEl.onchange = () => { if (inputEl.files.length) onFiles([...inputEl.files]); inputEl.value = ''; };
+  ['dragenter', 'dragover'].forEach(e =>
+    dropEl.addEventListener(e, ev => { ev.preventDefault(); dropEl.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(e =>
+    dropEl.addEventListener(e, ev => { ev.preventDefault(); dropEl.classList.remove('over'); }));
+  dropEl.addEventListener('drop', ev => {
+    const files = [...ev.dataTransfer.files].filter(f => f.type === 'application/pdf');
+    if (files.length) onFiles(files);
+  });
+}
+
+/* ---------- dashboard ---------- */
+async function loadOverview() {
+  const o = await (await fetch('/api/overview')).json();
+  $('#ext-model').textContent = o.models.extraction.model;
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${o.trials_active}<span class="faint" style="font-size:14px">/${o.trials_total}</span></b><span>Active trials</span></div>
+    <div class="stat"><b>${o.patients}</b><span>Patients screened</span></div>
+    <div class="stat"><b style="color:var(--green)">${o.counts.ELIGIBLE}</b><span>Eligible</span></div>
+    <div class="stat"><b style="color:var(--amber)">${o.counts['NEEDS REVIEW']}</b><span>Needs review</span></div>
+    <div class="stat"><b style="color:var(--red)">${o.counts.INELIGIBLE}</b><span>Ineligible</span></div>`;
+}
+
+function renderCandidates() {
+  const rows = [];
+  for (const p of PATIENTS) {
+    for (const st of ['ELIGIBLE', 'NEEDS REVIEW', 'INELIGIBLE']) {
+      if (p.counts[st]) rows.push({ p, st, n: p.counts[st] });
+    }
+  }
+  const order = { 'ELIGIBLE': 0, 'NEEDS REVIEW': 1, 'INELIGIBLE': 2 };
+  rows.sort((a, b) => order[a.st] - order[b.st]);
+  const tb = $('#candidates tbody');
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td class="empty">No assessments yet — add a patient to begin.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = `<tr><th>Patient</th><th>Note</th><th>Result</th><th>Trials</th><th></th></tr>` +
+    rows.map(r => `<tr class="clickable" data-key="${esc(r.p.key)}">
+      <td><b>${esc(r.p.name)}</b> <span class="faint">${esc(r.p.patient_id || '')}</span></td>
+      <td class="faint">${esc(r.p.note_date || r.p.note_filename)}</td>
+      <td>${badge(r.st)}</td>
+      <td class="faint">${r.n} of ${r.p.trials_screened}</td>
+      <td class="faint">view →</td></tr>`).join('');
+  tb.querySelectorAll('tr.clickable').forEach(tr =>
+    tr.onclick = () => openPatient(tr.dataset.key));
+}
+
+/* ---------- trials ---------- */
+async function loadTrials() {
+  TRIALS = await (await fetch('/api/trials')).json();
+  const wrap = $('#trial-list');
+  wrap.innerHTML = '';
+  if (!TRIALS.length) {
+    wrap.innerHTML = `<div class="card"><div class="empty">No trials yet. Upload a protocol PDF above.</div></div>`;
+    return;
+  }
+  for (const t of TRIALS) wrap.appendChild(trialCard(t));
+}
+
+function trialCard(t) {
+  const card = el('div', 'card');
+  const inc = t.inclusion.map(c => critRow(c)).join('');
+  const exc = t.exclusion.map(c => critRow(c)).join('');
+
+  const byClass = {};
+  for (const m of t.medications) (byClass[m.drug_class] ||= []).push(m);
+  const meds = Object.entries(byClass).map(([cls, list]) => `
+    <div style="margin-bottom:12px">
+      <div class="faint" style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;margin-bottom:5px">${esc(cls)}</div>
+      ${list.map(m => `<div class="row" style="padding:2.5px 0">
+        <span>${esc(m.non_proprietary_name)}</span>
+        <span class="pill route">${esc(m.route)}</span>
+        ${m.brand_names.length ? `<span class="faint">${esc(m.brand_names.join(', '))}</span>` : ''}
+      </div>`).join('')}
+    </div>`).join('');
+
+  card.innerHTML = `
+    <div class="card-head">
+      <h3>${esc(t.trial_id)}</h3>
+      <span class="pill ${t.active ? 'on' : 'off'}">${t.active ? 'active' : 'inactive'}</span>
+      <span class="faint">${esc(t.trial_name)}</span>
+      <span class="spacer"></span>
+      <button class="ghost" data-toggle="${esc(t.trial_id)}">${t.active ? 'Deactivate' : 'Activate'}</button>
+    </div>
+    <div class="card-body">
+      <div class="row faint" style="margin-bottom:14px">
+        <span><b>Sponsor</b> ${esc(t.sponsor)}</span>
+        <span>·</span><span><b>Indication</b> ${esc(t.indication)}</span>
+        <span>·</span><span><b>Protocol</b> <span class="mono">${esc(t.protocol_version)}</span></span>
+        <span>·</span><span><b>Med appendix</b> <span class="mono">${esc(t.appendix_version)}</span></span>
+      </div>
+      ${t.excluded_sections?.length ? `<div class="faint" style="margin-bottom:12px">
+        Skipped: ${esc(t.excluded_sections.join('; '))}</div>` : ''}
+      <div class="grid2">
+        <div>
+          <h3 style="font-size:13px;margin-bottom:6px">Inclusion <span class="faint">(${t.inclusion.length})</span></h3>
+          ${inc || '<div class="faint">none</div>'}
+          <h3 style="font-size:13px;margin:16px 0 6px">Exclusion <span class="faint">(${t.exclusion.length})</span></h3>
+          ${exc || '<div class="faint">none</div>'}
+        </div>
+        <div>
+          <h3 style="font-size:13px;margin-bottom:8px">Eligible medications <span class="faint">(${t.medications.length})</span></h3>
+          ${meds || '<div class="faint">none listed</div>'}
+        </div>
+      </div>
+    </div>`;
+
+  card.querySelector('[data-toggle]').onclick = async ev => {
+    ev.stopPropagation();
+    await fetch(`/api/trials/${encodeURIComponent(t.trial_id)}/active`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !t.active })
+    });
+    await loadTrials(); await loadOverview();
+  };
+  return card;
+}
+
+function critRow(c) {
+  const world = c.absence_semantics === 'closed_world' ? 'closed' : 'open';
+  const worldLabel = world === 'closed' ? 'absence ⇒ fails' : 'absence ⇒ void';
+  const who = c.determinability === 'ehr_determinable' ? 'from chart' : 'CRC confirms';
+  return `<div class="crit">
+    <div class="crit-top">
+      <span class="crit-id">${esc(c.id)}</span>
+      <span class="pill ${world}">${worldLabel}</span>
+      <span class="pill">${who}</span>
+      <span class="pill">${esc(c.category)}</span>
+    </div>
+    <div class="crit-text">${esc(c.text)}</div>
+    ${c.rationale ? `<div class="crit-why">${esc(c.rationale)}</div>` : ''}
+  </div>`;
+}
+
+$('#trial-drop') && dropzone($('#trial-drop'), $('#trial-file'), async files => {
+  const log = logger($('#trial-log'), $('#trial-bar'));
+  for (const f of files) {
+    log.say(`▸ ${f.name}`);
+    const fd = new FormData(); fd.append('file', f);
+    await sseUpload('/api/trials/upload', fd, {
+      status: d => log.say('  ' + d.message),
+      done: async d => {
+        log.say(`  ✓ ${d.trial.trial_id} — ${d.trial.inclusion.length} inclusion, ` +
+                `${d.trial.exclusion.length} exclusion, ${d.trial.medications.length} medications`);
+        log.progress(1, 1);
+        await loadTrials(); await loadOverview();
+        log.say('  Review the criteria below before screening patients against this trial.');
+      },
+      error: d => log.say('  ✗ ' + d.message, true)
+    });
+  }
+});
+
+/* ---------- patients ---------- */
+async function loadPatients() {
+  PATIENTS = await (await fetch('/api/patients')).json();
+  $('#patient-count').textContent = PATIENTS.length ? `${PATIENTS.length} on file` : '';
+  const tb = $('#patients tbody');
+  if (!PATIENTS.length) {
+    tb.innerHTML = `<tr><td class="empty">No patients yet. Upload a progress note above.</td></tr>`;
+  } else {
+    tb.innerHTML = `<tr><th>Patient</th><th>Note</th><th>Results</th><th></th></tr>` +
+      PATIENTS.map(p => `<tr class="clickable" data-key="${esc(p.key)}">
+        <td><b>${esc(p.name)}</b>
+          <span class="faint">${[p.patient_id, p.age && p.sex ? `${p.age}${p.sex}` : ''].filter(Boolean).join(' · ')}</span></td>
+        <td class="faint">${esc(p.note_date || p.note_filename)}</td>
+        <td>${p.error ? `<span class="badge INELIGIBLE">error</span>` :
+          ['ELIGIBLE','NEEDS REVIEW','INELIGIBLE'].filter(s => p.counts[s])
+            .map(s => `${badge(s)} <span class="faint">${p.counts[s]}</span>`).join(' ') ||
+          '<span class="faint">not screened</span>'}</td>
+        <td class="faint">view →</td></tr>`).join('');
+    tb.querySelectorAll('tr.clickable').forEach(tr =>
+      tr.onclick = () => openPatient(tr.dataset.key));
+  }
+  renderCandidates();
+}
+
+dropzone($('#patient-drop'), $('#patient-file'), async files => {
+  const log = logger($('#patient-log'), $('#patient-bar'));
+  for (const f of files) {
+    log.say(`▸ ${f.name}`);
+    const fd = new FormData(); fd.append('file', f);
+    await sseUpload('/api/patients/upload', fd, {
+      status: d => log.say('  ' + d.message),
+      facts: d => {
+        const x = d.facts;
+        const dx = (x.diagnoses || []).filter(y => y.is_active).map(y => y.name);
+        log.say(`  ${x.patient_name}${x.age ? `, ${x.age}${x.sex || ''}` : ''}` +
+                ` — ${dx.length ? dx.join(', ') : 'no active dermatologic diagnosis'}` +
+                ` · ${(x.medications || []).length} medications`);
+      },
+      trial_start: d => log.say(`  ${d.trial_id}: adjudicating ${d.criteria_count} criteria`),
+      finding: d => log.progress(d.progress.completed, d.progress.total),
+      trial_done: d => log.say(`    → ${d.report.status}`),
+      done: async () => { log.say('  ✓ done'); await loadPatients(); await loadOverview(); },
+      error: d => log.say('  ✗ ' + d.message, true)
+    });
+  }
+});
+
+$('#rescreen-all').onclick = async () => {
+  const log = logger($('#patient-log'), $('#patient-bar'));
+  log.say(`Re-screening ${PATIENTS.length} patients against all active trials`);
+  let n = 0;
+  for (const p of PATIENTS) {
+    log.say(`▸ ${p.name}`);
+    await sseUpload(`/api/patients/${encodeURIComponent(p.key)}/rescreen`, new FormData(), {
+      trial_done: d => log.say(`    ${d.trial_id} → ${d.report.status}`),
+      error: d => log.say('  ✗ ' + d.message, true)
+    });
+    log.progress(++n, PATIENTS.length);
+  }
+  await loadPatients(); await loadOverview();
+  log.say('✓ done');
+};
+
+/* ---------- patient detail ---------- */
+async function openPatient(key) {
+  const p = await (await fetch(`/api/patients/${encodeURIComponent(key)}`)).json();
+  const f = p.facts || {};
+  const dx = (f.diagnoses || []);
+  const meds = (f.medications || []);
+
+  const reports = (p.reports || []).map(r => {
+    const findings = r.findings.map(fd => {
+      const label = { satisfied: fd.kind === 'inclusion' ? 'MET' : 'NOT PRESENT',
+                      violated: fd.kind === 'inclusion' ? 'NOT MET' : 'PRESENT',
+                      no_evidence: 'CANNOT DETERMINE (void)',
+                      ambiguous: 'AMBIGUOUS' }[fd.state];
+      return `<div class="crit">
+        <div class="crit-top">
+          <span class="crit-id">${esc(fd.criterion_id)}</span>
+          <span class="badge st-${esc(fd.state)}">${esc(label)}</span>
+        </div>
+        <div class="crit-text">${esc(fd.criterion_text)}</div>
+        ${fd.evidence ? `<div class="crit-ev"><b>evidence</b> ${esc(fd.evidence)}</div>` : ''}
+        <div class="crit-why">${esc(fd.reasoning)}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="card">
+      <div class="card-head">
+        <h3>${esc(r.trial_id)}</h3>${badge(r.status)}
+        <span class="faint">${esc(r.trial_name)}</span>
+        <span class="spacer"></span>
+        <span class="faint mono">${esc(r.protocol_version)} · appendix ${esc(r.appendix_version)}</span>
+      </div>
+      <div class="card-body">
+        ${findings}
+        ${r.crc_checklist?.length ? `<div style="margin-top:14px;padding:11px 13px;background:var(--amber-bg);border-radius:8px">
+          <div style="color:var(--amber);font-weight:600;font-size:12.5px;margin-bottom:5px">Confirm with the patient at their visit</div>
+          ${r.crc_checklist.map(c => `<div class="faint" style="color:var(--amber)">· ${esc(c)}</div>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#modal-body').innerHTML = `
+    <div class="card-head" style="position:sticky;top:0;background:var(--panel);z-index:2">
+      <h2>${esc(f.patient_name || p.name)}</h2>
+      <span class="faint">${[f.patient_id, f.age && f.sex ? `${f.age}${f.sex}` : '', f.note_date].filter(Boolean).join(' · ')}</span>
+      <span class="spacer"></span>
+      <button class="ghost" id="modal-rescreen">Re-screen</button>
+      <button class="ghost" id="modal-close">Close</button>
+    </div>
+    <div class="card-body">
+      ${p.error ? `<div class="log err" style="margin:0 0 14px">${esc(p.error)}</div>` : ''}
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card"><div class="card-head"><h3 style="font-size:13px">Diagnoses</h3></div><div class="card-body">
+          ${dx.length ? dx.map(d => `<div class="row" style="padding:3px 0">
+            <span class="pill ${d.is_active ? 'on' : 'off'}">${d.is_active ? 'active' : 'incidental mention'}</span>
+            <span>${esc(d.name)}</span>
+            ${d.severity ? `<span class="faint">${esc(d.severity)}</span>` : ''}
+            ${d.body_surface_area_pct != null ? `<span class="faint">BSA ${d.body_surface_area_pct}%</span>` : ''}
+          </div>`).join('') : '<div class="faint">none recorded</div>'}
+        </div></div>
+        <div class="card"><div class="card-head"><h3 style="font-size:13px">Medications</h3></div><div class="card-body">
+          ${meds.length ? meds.map(m => `<div class="row" style="padding:3px 0">
+            <span>${esc(m.name)}</span>
+            <span class="pill route">${esc(m.route)}</span>
+            ${m.is_new_therapy === true ? '<span class="pill on">new</span>' :
+              m.is_new_therapy === false ? '<span class="pill off">not new</span>' :
+              '<span class="pill open">newness unclear</span>'}
+            ${m.started ? `<span class="faint">${esc(m.started)}</span>` : ''}
+          </div>`).join('') : '<div class="faint">none recorded</div>'}
+        </div></div>
+      </div>
+      ${f.trial_participation ? `<div class="card" style="margin-bottom:16px"><div class="card-body">
+        <b class="faint">Other trial participation</b><div>${esc(f.trial_participation)}</div></div></div>` : ''}
+      ${reports || '<div class="empty">No reports yet.</div>'}
+    </div>`;
+
+  $('#modal').showModal();
+  $('#modal-close').onclick = () => $('#modal').close();
+  $('#modal-rescreen').onclick = async () => {
+    $('#modal').close();
+    show('patients');
+    const log = logger($('#patient-log'), $('#patient-bar'));
+    log.say(`▸ re-screening ${f.patient_name || p.name}`);
+    await sseUpload(`/api/patients/${encodeURIComponent(key)}/rescreen`, new FormData(), {
+      trial_done: d => log.say(`    ${d.trial_id} → ${d.report.status}`),
+      error: d => log.say('  ✗ ' + d.message, true)
+    });
+    log.progress(1, 1);
+    await loadPatients(); await loadOverview();
+  };
+}
+
+$('#modal').addEventListener('click', ev => { if (ev.target.id === 'modal') $('#modal').close(); });
+
+/* ---------- boot ---------- */
+(async function init() {
+  await Promise.all([loadOverview(), loadTrials(), loadPatients()]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 880" width="1700" height="880" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8497a8"/>
+    </marker>
+    <marker id="arwT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#06636b"/>
+    </marker>
+    <style>
+      .ttl   { font-size:27px; font-weight:660; fill:#0e1620; letter-spacing:-.5px; }
+      .sub   { font-size:14.5px; fill:#55677a; }
+      .lane  { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:11px;
+               font-weight:600; fill:#8497a8; letter-spacing:1.5px; }
+      .stg   { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:10.5px;
+               font-weight:600; fill:#8497a8; letter-spacing:1.1px; }
+      .stgA  { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:10.5px;
+               font-weight:600; fill:#06636b; letter-spacing:1.1px; }
+      .h     { font-size:17px; font-weight:650; fill:#0e1620; letter-spacing:-.25px; }
+      .hs    { font-size:14px; font-weight:650; fill:#0e1620; letter-spacing:-.2px; }
+      .body  { font-size:12.5px; fill:#55677a; }
+      .mono  { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:11px; fill:#8497a8; }
+      .monoI { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:11px; fill:#0e1620; }
+      .chip  { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:10.5px;
+               font-weight:600; fill:#55677a; }
+      .chipT { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:10.5px;
+               font-weight:600; fill:#06636b; }
+      .edge  { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:10px; fill:#8497a8; }
+      .bnd   { font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:11px;
+               font-weight:600; fill:#06636b; letter-spacing:1.4px; }
+    </style>
+  </defs>
+
+  <rect width="1700" height="880" fill="#f4f7f9"/>
+
+  <!-- ── title ─────────────────────────────────────────────────────────── -->
+  <text x="48" y="46" class="ttl">EHR Pre-Screening — Eligibility Analysis Engine</text>
+  <text x="48" y="70" class="sub">Progress note → inclusion/exclusion adjudication → per-criterion eligibility report. Medovation × RagaAI, Use Case #3.</text>
+
+  <!-- ══ LANE A — setup ════════════════════════════════════════════════ -->
+  <text x="48" y="122" class="lane">SETUP · ONCE PER PROTOCOL VERSION · HUMAN-APPROVED</text>
+  <rect x="40" y="136" width="1620" height="164" rx="10" fill="#eef3f6" stroke="#dce5ec"/>
+
+  <!-- protocol.pdf -->
+  <rect x="64" y="182" width="150" height="72" rx="7" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="139" y="212" class="hs" text-anchor="middle">protocol</text>
+  <text x="139" y="232" class="mono" text-anchor="middle">.pdf</text>
+  <line x1="214" y1="218" x2="252" y2="218" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- stage 1 -->
+  <rect x="262" y="160" width="292" height="116" rx="8" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="282" y="184" class="stg">STAGE 01</text>
+  <text x="282" y="209" class="h">Criteria extraction</text>
+  <rect x="282" y="220" width="176" height="20" rx="5" fill="#eef3f6" stroke="#dce5ec"/>
+  <text x="291" y="234" class="chip">claude-opus-5 · high</text>
+  <text x="282" y="262" class="mono">skills/protocol-criteria-extraction.md</text>
+  <line x1="554" y1="218" x2="592" y2="218" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- review gate -->
+  <rect x="602" y="176" width="168" height="84" rx="7" fill="#fcf3e3" stroke="#e6d3ac"/>
+  <text x="686" y="204" class="hs" text-anchor="middle" fill="#9a5a06">Coordinator</text>
+  <text x="686" y="222" class="hs" text-anchor="middle" fill="#9a5a06">review</text>
+  <text x="686" y="242" class="mono" text-anchor="middle" fill="#9a5a06">reads each rationale</text>
+  <line x1="770" y1="218" x2="808" y2="218" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- trial json -->
+  <rect x="818" y="166" width="292" height="104" rx="8" fill="#ffffff" stroke="#06636b" stroke-width="1.5"/>
+  <text x="838" y="190" class="stgA">TRIAL DATABASE</text>
+  <text x="838" y="214" class="h">Trial JSON</text>
+  <text x="838" y="236" class="body">16 criteria · 41 medication rows</text>
+  <text x="838" y="256" class="mono">closed/open-world · route per drug</text>
+
+  <!-- lane A note -->
+  <text x="1140" y="200" class="mono">Runs 3× total, not per patient.</text>
+  <text x="1140" y="220" class="mono">Adding a 4th registry is an upload,</text>
+  <text x="1140" y="240" class="mono">not a code change.</text>
+
+  <!-- feed down into stage 3 -->
+  <path d="M964,270 L964,404" stroke="#06636b" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#arwT)"/>
+  <text x="976" y="344" class="edge" fill="#06636b">criteria + medication table</text>
+
+  <!-- ══ LANE B — screening ════════════════════════════════════════════ -->
+  <text x="48" y="352" class="lane">SCREENING · EVERY PATIENT × EVERY ACTIVE TRIAL · UNATTENDED</text>
+  <rect x="40" y="366" width="1620" height="212" rx="10" fill="#eef3f6" stroke="#dce5ec"/>
+
+  <!-- note.pdf -->
+  <rect x="64" y="436" width="150" height="72" rx="7" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="139" y="466" class="hs" text-anchor="middle">progress note</text>
+  <text x="139" y="486" class="mono" text-anchor="middle">.pdf</text>
+  <line x1="214" y1="472" x2="252" y2="472" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- stage 2 -->
+  <rect x="262" y="404" width="292" height="136" rx="8" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="282" y="428" class="stg">STAGE 02 · 1 CALL / PATIENT</text>
+  <text x="282" y="453" class="h">Note parsing</text>
+  <rect x="282" y="464" width="188" height="20" rx="5" fill="#eef3f6" stroke="#dce5ec"/>
+  <text x="291" y="478" class="chip">claude-sonnet-5 · medium</text>
+  <text x="282" y="504" class="body">Extracts only. Never sees criteria.</text>
+  <text x="282" y="526" class="mono">skills/progress-note-parsing.md</text>
+  <line x1="554" y1="472" x2="592" y2="472" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- patient facts -->
+  <rect x="602" y="424" width="150" height="96" rx="7" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="677" y="450" class="hs" text-anchor="middle">PatientFacts</text>
+  <text x="677" y="470" class="mono" text-anchor="middle">diagnoses</text>
+  <text x="677" y="488" class="mono" text-anchor="middle">medications</text>
+  <text x="677" y="506" class="mono" text-anchor="middle">consent stmts</text>
+  <line x1="752" y1="472" x2="810" y2="472" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- stage 3 -->
+  <rect x="820" y="404" width="292" height="136" rx="8" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="840" y="428" class="stg">STAGE 03 · 1 CALL / CRITERION</text>
+  <text x="840" y="453" class="h">Adjudication</text>
+  <rect x="840" y="464" width="188" height="20" rx="5" fill="#eef3f6" stroke="#dce5ec"/>
+  <text x="849" y="478" class="chip">claude-sonnet-5 · medium</text>
+  <text x="840" y="504" class="body">16 criteria, run 8-wide in parallel.</text>
+  <text x="840" y="526" class="mono">skills/criterion-adjudication.md</text>
+
+  <!-- boundary -->
+  <line x1="1140" y1="382" x2="1140" y2="562" stroke="#06636b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="1130" y="472" class="bnd" text-anchor="middle" transform="rotate(-90 1130 472)">DETERMINISM BOUNDARY</text>
+  <line x1="1112" y1="472" x2="1176" y2="472" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+  <text x="1122" y="462" class="edge">Findings</text>
+
+  <!-- stage 4 -->
+  <rect x="1186" y="404" width="250" height="136" rx="8" fill="#dff0f1" stroke="#06636b" stroke-width="1.5"/>
+  <text x="1206" y="428" class="stgA">STAGE 04 · NO MODEL</text>
+  <text x="1206" y="453" class="h">Roll-up</text>
+  <rect x="1206" y="464" width="152" height="20" rx="5" fill="#ffffff" stroke="#06636b"/>
+  <text x="1215" y="478" class="chipT">plain Python</text>
+  <text x="1206" y="504" class="body">any VIOLATED → INELIGIBLE</text>
+  <text x="1206" y="522" class="body">else AMBIGUOUS → NEEDS REVIEW</text>
+  <text x="1206" y="540" class="body">else → ELIGIBLE</text>
+  <line x1="1436" y1="472" x2="1474" y2="472" stroke="#8497a8" stroke-width="1.4" marker-end="url(#arw)"/>
+
+  <!-- report -->
+  <rect x="1484" y="418" width="160" height="108" rx="7" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="1564" y="444" class="hs" text-anchor="middle">Eligibility</text>
+  <text x="1564" y="462" class="hs" text-anchor="middle">Report</text>
+  <rect x="1502" y="474" width="60" height="18" rx="9" fill="#e7f6ed"/>
+  <text x="1532" y="487" class="chip" text-anchor="middle" fill="#17803d">ELIGIBLE</text>
+  <rect x="1502" y="497" width="124" height="18" rx="9" fill="#fcf3e3"/>
+  <text x="1564" y="510" class="chip" text-anchor="middle" fill="#9a5a06">NEEDS REVIEW</text>
+
+  <!-- ══ TOOL ══════════════════════════════════════════════════════════ -->
+  <path d="M966,652 L966,544" stroke="#06636b" stroke-width="1.6" fill="none" marker-end="url(#arwT)"/>
+  <text x="978" y="600" class="edge" fill="#06636b">verdict injected as text</text>
+
+  <rect x="700" y="656" width="532" height="86" rx="8" fill="#ffffff" stroke="#06636b" stroke-width="1.5"/>
+  <text x="720" y="680" class="stgA">DETERMINISTIC TOOL · NOT MODEL-INVOKED</text>
+  <text x="720" y="704" class="hs">Medication matcher — RxNorm ingredient + route</text>
+  <text x="720" y="726" class="mono">Xeljanz XR → rxcui 1357536 · topical tacrolimus ≠ oral · disk-cached</text>
+
+  <!-- ══ EVAL ══════════════════════════════════════════════════════════ -->
+  <path d="M1564,530 L1564,700 L1290,700" stroke="#8497a8" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+
+  <rect x="1256" y="656" width="404" height="86" rx="8" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="1276" y="680" class="stg">EVAL HARNESS</text>
+  <text x="1276" y="704" class="hs">123 cases · scored per criterion</text>
+  <text x="1276" y="726" class="mono">41 patients × 3 trials · false-ELIGIBLE tracked apart</text>
+
+  <!-- ══ storage ═══════════════════════════════════════════════════════ -->
+  <rect x="40" y="656" width="624" height="86" rx="8" fill="#ffffff" stroke="#dce5ec"/>
+  <text x="60" y="680" class="stg">PERSISTENCE · PLAIN JSON ON DISK</text>
+  <text x="60" y="704" class="hs">data/trials · data/patients · data/rxnorm_cache.json</text>
+  <text x="60" y="726" class="mono">PHI-bearing paths git-ignored · store.py is the seam to swap for a database</text>
+
+  <!-- ══ footnote ══════════════════════════════════════════════════════ -->
+  <line x1="40" y1="784" x2="1660" y2="784" stroke="#dce5ec"/>
+  <text x="48" y="812" class="body"><tspan font-weight="650" fill="#0e1620">Why the boundary.</tspan> The model extracts facts and judges one criterion at a time; it never emits a verdict. A wrong report therefore traces to a single bad finding rather than an opaque decision, and identical inputs cannot drift between runs.</text>
+  <text x="48" y="838" class="mono">Criteria drawn from CorEvitas registry protocols AD-550, AD-555, AA-560 · ~6,800 model calls/week at 400 patients · accuracy not yet measured</text>
+</svg>

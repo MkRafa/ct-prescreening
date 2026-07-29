@@ -1,0 +1,282 @@
+{
+  "abrocitinib": {
+    "matched_via": "exact",
+    "name": "abrocitinib",
+    "rxcui": "2591476"
+  },
+  "adbry": {
+    "matched_via": "exact",
+    "name": "tralokinumab",
+    "rxcui": "2589225"
+  },
+  "adtralza": null,
+  "adtralza ml": null,
+  "amlodipine besylate": {
+    "matched_via": "exact",
+    "name": "amlodipine",
+    "rxcui": "17767"
+  },
+  "amlodipine besylate mgtablets": {
+    "matched_via": "approximate",
+    "name": "amlodipine",
+    "rxcui": "17767"
+  },
+  "apremilast": {
+    "matched_via": "exact",
+    "name": "apremilast",
+    "rxcui": "1492727"
+  },
+  "astagraf": {
+    "matched_via": "exact",
+    "name": "tacrolimus",
+    "rxcui": "42316"
+  },
+  "atorvastatin tab": {
+    "matched_via": "approximate",
+    "name": "atorvastatin",
+    "rxcui": "83367"
+  },
+  "azasan": {
+    "matched_via": "exact",
+    "name": "azathioprine",
+    "rxcui": "1256"
+  },
+  "azathioprine": {
+    "matched_via": "exact",
+    "name": "azathioprine",
+    "rxcui": "1256"
+  },
+  "azelaic acid": {
+    "matched_via": "exact",
+    "name": "azelate",
+    "rxcui": "618278"
+  },
+  "baricitinib": {
+    "matched_via": "exact",
+    "name": "baricitinib",
+    "rxcui": "2047232"
+  },
+  "cellcept": {
+    "matched_via": "exact",
+    "name": "mycophenolate mofetil",
+    "rxcui": "68149"
+  },
+  "cibinqo": {
+    "matched_via": "exact",
+    "name": "abrocitinib",
+    "rxcui": "2591476"
+  },
+  "cosentyx": {
+    "matched_via": "exact",
+    "name": "secukinumab",
+    "rxcui": "1599788"
+  },
+  "cyclosporine": {
+    "matched_via": "exact",
+    "name": "cyclosporine",
+    "rxcui": "3008"
+  },
+  "dupilumab": {
+    "matched_via": "exact",
+    "name": "dupilumab",
+    "rxcui": "1876376"
+  },
+  "dupixent": {
+    "matched_via": "exact",
+    "name": "dupilumab",
+    "rxcui": "1876376"
+  },
+  "ebglyss": {
+    "matched_via": "exact",
+    "name": "lebrikizumab",
+    "rxcui": "2693758"
+  },
+  "envarsus": {
+    "matched_via": "exact",
+    "name": "tacrolimus",
+    "rxcui": "42316"
+  },
+  "gengraf": {
+    "matched_via": "exact",
+    "name": "cyclosporine",
+    "rxcui": "3008"
+  },
+  "hecoria": null,
+  "imuran": {
+    "matched_via": "exact",
+    "name": "azathioprine",
+    "rxcui": "1256"
+  },
+  "ixekizumab": {
+    "matched_via": "exact",
+    "name": "ixekizumab",
+    "rxcui": "1745099"
+  },
+  "jakafi": {
+    "matched_via": "exact",
+    "name": "ruxolitinib",
+    "rxcui": "1193326"
+  },
+  "jakavi": null,
+  "lebrikizumab-lbkz": {
+    "matched_via": "exact",
+    "name": "lebrikizumab",
+    "rxcui": "2693758"
+  },
+  "methotrexate": {
+    "matched_via": "exact",
+    "name": "methotrexate",
+    "rxcui": "6851"
+  },
+  "mycophenolate mofetil": {
+    "matched_via": "exact",
+    "name": "mycophenolate mofetil",
+    "rxcui": "68149"
+  },
+  "mycophenolic acid": {
+    "matched_via": "exact",
+    "name": "mycophenolic acid",
+    "rxcui": "7145"
+  },
+  "myfortic": {
+    "matched_via": "exact",
+    "name": "mycophenolic acid",
+    "rxcui": "7145"
+  },
+  "nemluvio": {
+    "matched_via": "exact",
+    "name": "nemolizumab",
+    "rxcui": "2691310"
+  },
+  "nemolizumab-ilto": {
+    "matched_via": "exact",
+    "name": "nemolizumab",
+    "rxcui": "2691310"
+  },
+  "neoral": {
+    "matched_via": "exact",
+    "name": "cyclosporine",
+    "rxcui": "3008"
+  },
+  "olumiant": {
+    "matched_via": "exact",
+    "name": "baricitinib",
+    "rxcui": "2047232"
+  },
+  "omalizumab": {
+    "matched_via": "exact",
+    "name": "omalizumab",
+    "rxcui": "302379"
+  },
+  "otezla": {
+    "matched_via": "exact",
+    "name": "apremilast",
+    "rxcui": "1492727"
+  },
+  "otrexup": {
+    "matched_via": "exact",
+    "name": "methotrexate",
+    "rxcui": "6851"
+  },
+  "prograf": {
+    "matched_via": "exact",
+    "name": "tacrolimus",
+    "rxcui": "42316"
+  },
+  "rasuvo": {
+    "matched_via": "exact",
+    "name": "methotrexate",
+    "rxcui": "6851"
+  },
+  "rheumatrex": null,
+  "rinvoq": {
+    "matched_via": "exact",
+    "name": "upadacitinib",
+    "rxcui": "2196092"
+  },
+  "risankizumab": {
+    "matched_via": "exact",
+    "name": "risankizumab",
+    "rxcui": "2166040"
+  },
+  "ruxolitinib": {
+    "matched_via": "exact",
+    "name": "ruxolitinib",
+    "rxcui": "1193326"
+  },
+  "sandimmune": {
+    "matched_via": "exact",
+    "name": "cyclosporine",
+    "rxcui": "3008"
+  },
+  "secukinumab": {
+    "matched_via": "exact",
+    "name": "secukinumab",
+    "rxcui": "1599788"
+  },
+  "skyrizi": {
+    "matched_via": "exact",
+    "name": "risankizumab",
+    "rxcui": "2166040"
+  },
+  "stelara": {
+    "matched_via": "exact",
+    "name": "ustekinumab",
+    "rxcui": "847083"
+  },
+  "tacrolimus": {
+    "matched_via": "exact",
+    "name": "tacrolimus",
+    "rxcui": "42316"
+  },
+  "taltz": {
+    "matched_via": "exact",
+    "name": "ixekizumab",
+    "rxcui": "1745099"
+  },
+  "tofacitinib": {
+    "matched_via": "exact",
+    "name": "tofacitinib",
+    "rxcui": "1357536"
+  },
+  "tralokinumab": {
+    "matched_via": "exact",
+    "name": "tralokinumab",
+    "rxcui": "2589225"
+  },
+  "tralokinumab-ldrm": {
+    "matched_via": "exact",
+    "name": "tralokinumab",
+    "rxcui": "2589225"
+  },
+  "trexall": {
+    "matched_via": "exact",
+    "name": "methotrexate",
+    "rxcui": "6851"
+  },
+  "upadacitinib": {
+    "matched_via": "exact",
+    "name": "upadacitinib",
+    "rxcui": "2196092"
+  },
+  "ustekinumab": {
+    "matched_via": "exact",
+    "name": "ustekinumab",
+    "rxcui": "847083"
+  },
+  "xatmep": {
+    "matched_via": "exact",
+    "name": "methotrexate",
+    "rxcui": "6851"
+  },
+  "xeljanz": {
+    "matched_via": "exact",
+    "name": "tofacitinib",
+    "rxcui": "1357536"
+  },
+  "xolair": {
+    "matched_via": "exact",
+    "name": "omalizumab",
+    "rxcui": "302379"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "trial_id": "AD-550",
+  "trial_name": "CorEvitas Atopic Dermatitis (AD) Registry: A Study of Post-Approval Drug Safety and Effectiveness",
+  "sponsor": "CorEvitas",
+  "indication": "Atopic dermatitis (adults)",
+  "protocol_version": "1.1, 16 September 2024",
+  "appendix_version": "Appendix A 1.13, 06 January 2025",
+  "inclusion": [
+    {
+      "id": "AD-550-I1",
+      "kind": "inclusion",
+      "text": "Has been diagnosed with AD by a dermatologist or qualified dermatology provider.",
+      "category": "diagnosis",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it."
+    },
+    {
+      "id": "AD-550-I2",
+      "kind": "inclusion",
+      "text": "Is at least 18 years of age or older and has attained the legal age for consent to procedures involved in the research, under the applicable law of the jurisdiction in which the research is being conducted.",
+      "category": "age",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it."
+    },
+    {
+      "id": "AD-550-I3",
+      "kind": "inclusion",
+      "text": "Willing and able to provide consent for participation in the registry.",
+      "category": "consent",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing."
+    },
+    {
+      "id": "AD-550-I4",
+      "kind": "inclusion",
+      "text": "Willing and able to provide Personal Information (full legal name, sex, date of birth, home address zip/postal code, and email address OR phone number at a minimum) if required based on registry location and applicable laws and regulations.",
+      "category": "personal_information",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing."
+    },
+    {
+      "id": "AD-550-I5",
+      "kind": "inclusion",
+      "text": "Has been prescribed a new Enrollment Eligible Medication. A new therapy is a medication that the subject has never taken before. a) At the time of registry enrollment, OR b) Within 12 months prior to registry enrollment.",
+      "category": "medication",
+      "absence_semantics": "closed_world",
+      "determinability": "ehr_determinable",
+      "rationale": "The chart is authoritative for this: a dermatology note records it as a matter of course, so silence means the patient does not meet it. Note the 12-month lookback and that 'new' means never previously taken."
+    }
+  ],
+  "exclusion": [
+    {
+      "id": "AD-550-E1",
+      "kind": "exclusion",
+      "text": "Is participating or planning to participate in a blinded clinical trial for an AD drug.",
+      "category": "trial_participation",
+      "absence_semantics": "open_world",
+      "determinability": "crc_confirms_in_person",
+      "rationale": "A progress note does not systematically record this, so silence proves nothing and the criterion voids rather than failing. Scoped to AD drugs specifically \u2014 a blinded trial for another indication does not trigger it."
+    }
+  ],
+  "medications": [
+    {
+      "non_proprietary_name": "Azathioprine",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Imuran",
+        "Azasan"
+      ]
+    },
+    {
+      "non_proprietary_name": "Cyclosporine",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Sandimmune",
+        "Neoral",
+        "Gengraf"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "injection",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Rasuvo",
+        "Otrexup"
+      ]
+    },
+    {
+      "non_proprietary_name": "Methotrexate",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Trexall",
+        "Rheumatrex"
+      ]
+    },
+    {
+      "non_proprietary_name": "Mycophenolate mofetil",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "CellCept"
+      ]
+    },
+    {
+      "non_proprietary_name": "Mycophenolic acid",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Myfortic"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tacrolimus",
+      "route": "oral",
+      "drug_class": "Non-Biologics",
+      "brand_names": [
+        "Prograf"
+      ]
+    },
+    {
+      "non_proprietary_name": "Abrocitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Cibinqo"
+      ]
+    },
+    {
+      "non_proprietary_name": "Upadacitinib",
+      "route": "oral",
+      "drug_class": "Small Molecules",
+      "brand_names": [
+        "Rinvoq"
+      ]
+    },
+    {
+      "non_proprietary_name": "Dupilumab",
+      "route": "injection",
+      "drug_class": "Biologics",
+      "brand_names": [
+        "Dupixent"
+      ]
+    },
+    {
+      "non_proprietary_name": "Tralokinumab-ldrm",
+      "route": "injection",
+      "drug_class": "Biologics",
+      "brand_names": [
+        "Adbry",
+        "Adtralza"
+      ]
+    },
+    {
+      "non_proprietary_name": "Lebrikizumab-lbkz",
+      "route": "injection",
+      "drug_class": "Biologics",
+      "brand_names": [
+        "Ebglyss"
+      ]
+    },
+    {
+      "non_proprietary_name": "Nemolizumab-ilto",
+      "route": "injection",
+      "drug_class": "Biologics",
+      "brand_names": [
+        "Nemluvio"
+      ]
+    }
+  ],
+  "excluded_sections": [
+    "Section 21.8 \u2014 inclusion/exclusion criteria for the optional biorepository biospecimen collection sub-study"
+  ],
+  "active": true,
+  "source": "hand-transcribed from protocol PDF (seed data)",
+  "reviewed_by": null
+}
