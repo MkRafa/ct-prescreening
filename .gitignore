@@ -9,3 +9,10 @@ data/protocols/
 evals/patient_map.local.json
 *.local.json
 .DS_Store
+
+# Source documents — never published.
+# Progress notes carry PHI (names, DOB, phone, address). The protocol PDFs are
+# marked Confidential / Proprietary by the sponsor. Both stay local.
+progress notes/
+trials protocols/
+*.docx
