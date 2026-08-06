@@ -1,0 +1,583 @@
+<meta charset="utf-8">
+<title>Pre-Screening — Interactive UI Demo</title>
+
+<style>
+  :root {
+    --paper:#f4f7f9; --panel:#fff; --panel-2:#eef3f6; --ink:#0e1620;
+    --muted:#55677a; --faint:#8497a8; --line:#dce5ec; --line-soft:#e9eff4;
+    --accent:#06636b; --accent-2:#0a838d; --accent-soft:#dff0f1;
+    --ok:#17803d;  --ok-bg:#e7f6ed;
+    --bad:#b42318; --bad-bg:#fdecea;
+    --warn:#9a5a06;--warn-bg:#fcf3e3;
+    --void:#5a6b7b;--void-bg:#e8edf1;
+    --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --r:9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{--paper:#0a0f14;--panel:#111a21;--panel-2:#16212a;--ink:#e3ebf1;
+    --muted:#93a5b5;--faint:#6a7d8e;--line:#22303b;--line-soft:#1a262f;
+    --accent:#4cbcc4;--accent-2:#6ad3da;--accent-soft:#0c2b2e;
+    --ok:#5cd189;--ok-bg:#0f2a1b;--bad:#f89a90;--bad-bg:#2d1917;
+    --warn:#e8b45f;--warn-bg:#2b2113;--void:#93a5b5;--void-bg:#1a262f;}
+  }
+  :root[data-theme="dark"]{--paper:#0a0f14;--panel:#111a21;--panel-2:#16212a;--ink:#e3ebf1;
+    --muted:#93a5b5;--faint:#6a7d8e;--line:#22303b;--line-soft:#1a262f;
+    --accent:#4cbcc4;--accent-2:#6ad3da;--accent-soft:#0c2b2e;
+    --ok:#5cd189;--ok-bg:#0f2a1b;--bad:#f89a90;--bad-bg:#2d1917;
+    --warn:#e8b45f;--warn-bg:#2b2113;--void:#93a5b5;--void-bg:#1a262f;}
+  :root[data-theme="light"]{--paper:#f4f7f9;--panel:#fff;--panel-2:#eef3f6;--ink:#0e1620;
+    --muted:#55677a;--faint:#8497a8;--line:#dce5ec;--line-soft:#e9eff4;
+    --accent:#06636b;--accent-2:#0a838d;--accent-soft:#dff0f1;
+    --ok:#17803d;--ok-bg:#e7f6ed;--bad:#b42318;--bad-bg:#fdecea;
+    --warn:#9a5a06;--warn-bg:#fcf3e3;--void:#5a6b7b;--void-bg:#e8edf1;}
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+  p{margin:0}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+  .eyebrow{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .mono{font-family:var(--mono);font-size:12px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* header */
+  header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .hbar{max-width:1180px;margin:0 auto;padding:0 22px;height:58px;display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:baseline;gap:8px}
+  .logo b{font-size:15.5px;font-weight:660}
+  .logo span{font-size:12px;color:var(--faint)}
+  .demo-tag{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:5px}
+  nav{margin-left:auto;display:flex;gap:2px}
+  nav button{background:none;border:0;padding:7px 14px;border-radius:7px;color:var(--muted);
+    font:inherit;font-weight:530;font-size:14px;cursor:pointer}
+  nav button:hover{background:var(--line-soft);color:var(--ink)}
+  nav button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+  main{max-width:1180px;margin:0 auto;padding:24px 22px 80px}
+  .view[hidden]{display:none}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .card+.card{margin-top:14px}
+  .chead{padding:14px 17px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .cbody{padding:17px}
+  .spacer{margin-left:auto}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+  .stat{background:var(--panel);padding:14px 16px}
+  .stat b{display:block;font-size:26px;font-weight:660;letter-spacing:-.03em}
+  .stat span{display:block;margin-top:3px;font:600 10px/1.3 var(--mono);letter-spacing:.07em;
+    text-transform:uppercase;color:var(--faint)}
+
+  /* pills */
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;
+    font:600 11px/1.45 var(--mono);letter-spacing:.03em;white-space:nowrap}
+  .b-ELIGIBLE,.s-satisfied{color:var(--ok);background:var(--ok-bg)}
+  .b-INELIGIBLE,.s-violated{color:var(--bad);background:var(--bad-bg)}
+  .b-REVIEW,.s-ambiguous{color:var(--warn);background:var(--warn-bg)}
+  .s-no_evidence{color:var(--void);background:var(--void-bg)}
+  .pill{display:inline-block;padding:1.5px 7px;border-radius:5px;font:500 11px/1.5 var(--mono);
+    background:var(--void-bg);color:var(--muted)}
+  .pill.closed{background:var(--bad-bg);color:var(--bad)}
+  .pill.open{background:var(--warn-bg);color:var(--warn)}
+  .pill.on{background:var(--ok-bg);color:var(--ok)}
+  .pill.acc{background:var(--accent-soft);color:var(--accent)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font:600 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--faint);padding:10px 17px;border-bottom:1px solid var(--line-soft);background:var(--panel-2)}
+  td{padding:12px 17px;border-bottom:1px solid var(--line-soft);font-size:14px;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tr.row{cursor:pointer;transition:background .12s}
+  tr.row:hover{background:var(--panel-2)}
+  .scroll{overflow-x:auto}
+
+  button.btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:9px 16px;
+    font:inherit;font-weight:560;font-size:14px;cursor:pointer;transition:filter .12s}
+  button.btn:hover{filter:brightness(1.12)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);
+    border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  button.ghost:hover{border-color:var(--faint);color:var(--ink)}
+
+  /* criteria */
+  .crit{padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .crit:last-child{border-bottom:0}
+  .ctop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+  .cid{font-family:var(--mono);font-size:11.5px;font-weight:650;color:var(--accent)}
+  .ctext{font-size:14px}
+  .cwhy{font-size:12.5px;color:var(--faint);font-style:italic;margin-top:4px}
+  .cev{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .cev b{color:var(--faint);font-weight:500;font-family:var(--mono);font-size:11px;
+    text-transform:uppercase;letter-spacing:.06em}
+
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  .faint{color:var(--faint);font-size:13px}
+  .muted{color:var(--muted);font-size:13.5px}
+
+  /* streaming console */
+  .console{font-family:var(--mono);font-size:12px;background:var(--panel-2);
+    border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;
+    max-height:230px;overflow-y:auto;margin-top:14px}
+  .console div{padding:2px 0;color:var(--muted);animation:fade .25s ease-out}
+  .console div.hit{color:var(--ink)}
+  .console div.ok{color:var(--ok)}
+  .console div.bad{color:var(--bad)}
+  .console div.warn{color:var(--warn)}
+  @keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  .bar{height:4px;background:var(--line-soft);border-radius:3px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s ease}
+
+  .drop{border:1.5px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;
+    color:var(--muted);background:var(--panel-2)}
+  .drop b{display:block;color:var(--ink);margin-bottom:4px;font-weight:600}
+
+  dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:900px;
+    width:calc(100% - 40px);background:var(--panel);color:var(--ink);max-height:88vh;overflow:auto}
+  dialog::backdrop{background:rgba(8,12,16,.55);backdrop-filter:blur(3px)}
+
+  .note{border-left:3px solid var(--accent);background:var(--accent-soft);
+    border-radius:0 8px 8px 0;padding:11px 14px;font-size:13px;margin-top:14px}
+  .empty{text-align:center;padding:44px 20px;color:var(--faint)}
+</style>
+
+<header>
+  <div class="hbar">
+    <div class="logo"><b>Pre-Screening</b><span>Eligibility Engine</span></div>
+    <span class="demo-tag">Interactive demo</span>
+    <nav>
+      <button data-v="dash" aria-selected="true">Dashboard</button>
+      <button data-v="trials" aria-selected="false">Trials</button>
+      <button data-v="patients" aria-selected="false">Patients</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dash">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="chead"><h3>Candidate list</h3>
+        <span class="faint">Every patient × trial assessment · eligible first</span></div>
+      <div class="scroll"><table id="cands"></table></div>
+    </div>
+    <div class="note">
+      <b>What you are looking at.</b> Each row is one patient assessed against one trial.
+      A patient is screened against every active trial independently — so the same person can be
+      eligible for one registry and blocked on age for another.
+    </div>
+  </section>
+
+  <!-- TRIALS -->
+  <section class="view" id="v-trials" hidden></section>
+
+  <!-- PATIENTS -->
+  <section class="view" id="v-patients" hidden>
+    <div class="card">
+      <div class="chead"><h3>Screen a patient</h3>
+        <span class="faint">Note → parsed → adjudicated against all active trials</span></div>
+      <div class="cbody">
+        <div class="drop">
+          <b>Drop a progress note PDF here</b>
+          In the demo, press the button to replay a real screening run
+        </div>
+        <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn" id="run-elig">Screen an eligible patient</button>
+          <button class="btn" id="run-review" style="background:var(--warn)">Screen an ambiguous case</button>
+          <button class="btn" id="run-trap" style="background:var(--bad)">Screen the route-trap case</button>
+        </div>
+        <div class="bar" id="bar" hidden><i></i></div>
+        <div class="console" id="console" hidden></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Patients</h3><span class="faint" id="pcount"></span></div>
+      <div class="scroll"><table id="ptable"></table></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="modal"><div id="mbody"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n;};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bcls = s => s==="NEEDS REVIEW" ? "b-REVIEW" : "b-"+s;
+const badge = s => `<span class="badge ${bcls(s)}">${esc(s)}</span>`;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ---------------- trial definitions (criteria paraphrased) ---------------- */
+const TRIALS = [
+  { id:"AD-550", name:"CorEvitas Atopic Dermatitis Registry", sponsor:"CorEvitas",
+    indication:"Atopic dermatitis (adults)", pv:"1.1, 16 Sep 2024", av:"Appendix A 1.13, 06 Jan 2025",
+    inc:[
+      {id:"AD-550-I1",cat:"diagnosis",w:"closed",who:"chart",t:"Diagnosed with atopic dermatitis by a dermatologist.",why:"A derm note records diagnoses as a matter of course, so silence means not met."},
+      {id:"AD-550-I2",cat:"age",w:"closed",who:"chart",t:"At least 18 years of age.",why:"Always charted."},
+      {id:"AD-550-I3",cat:"consent",w:"open",who:"CRC",t:"Willing and able to consent to participation.",why:"Never charted; voids rather than fails."},
+      {id:"AD-550-I4",cat:"personal info",w:"open",who:"CRC",t:"Willing to provide personal information for enrollment.",why:"Never charted; voids rather than fails."},
+      {id:"AD-550-I5",cat:"medication",w:"closed",who:"chart",t:"Prescribed a new enrollment-eligible medication, at enrollment or within the prior 12 months.",why:"Medication list is maintained each visit. Note the 12-month lookback."}],
+    exc:[{id:"AD-550-E1",cat:"trial participation",w:"open",who:"CRC",t:"Participating in a blinded clinical trial for an AD drug.",why:"Only charted if volunteered. Scoped to AD drugs specifically."}],
+    meds:[
+      {c:"Biologics",list:[["Dupilumab","injection","Dupixent"],["Tralokinumab-ldrm","injection","Adbry"],["Lebrikizumab-lbkz","injection","Ebglyss"],["Nemolizumab-ilto","injection","Nemluvio"]]},
+      {c:"Small molecules",list:[["Abrocitinib","oral","Cibinqo"],["Upadacitinib","oral","Rinvoq"]]},
+      {c:"Non-biologics",list:[["Azathioprine","oral","Imuran"],["Cyclosporine","oral","Neoral"],["Methotrexate","injection","Rasuvo"],["Methotrexate","oral","Trexall"],["Tacrolimus","oral","Prograf"],["Mycophenolate mofetil","oral","CellCept"],["Mycophenolic acid","oral","Myfortic"]]}]},
+
+  { id:"AD-555", name:"CorEvitas Adolescent Atopic Dermatitis Registry", sponsor:"CorEvitas",
+    indication:"Moderate-to-severe AD (ages 12–15)", pv:"1.1, 22 Feb 2024", av:"Appendix A 1.1, 22 Feb 2024",
+    inc:[
+      {id:"AD-555-I1",cat:"diagnosis",w:"closed",who:"chart",t:"Diagnosed with moderate-to-severe atopic dermatitis by a dermatologist.",why:"Severity qualifier is part of the criterion — an unqualified AD diagnosis does not satisfy it."},
+      {id:"AD-555-I2",cat:"age",w:"closed",who:"chart",t:"Aged 12–15 at the time of enrollment.",why:"Always charted."},
+      {id:"AD-555-I3",cat:"medication",w:"closed",who:"chart",t:"Prescribed a new advanced or conventional systemic therapy, at enrollment or within the prior 6 months.",why:"Lookback here is 6 months, not the 12 used by the adult registries."}],
+    exc:[
+      {id:"AD-555-E1",cat:"trial participation",w:"open",who:"CRC",t:"Participating in a blinded clinical trial for an AD drug.",why:"Scoped to AD drugs — an alopecia-drug trial does not trigger it."},
+      {id:"AD-555-E2",cat:"procedure",w:"open",who:"CRC",t:"Unwilling or unable to provide standing height measurements.",why:"Never charted unless it happens."}],
+    meds:[
+      {c:"Advanced biologics",list:[["Dupilumab","injection","Dupixent"],["Tralokinumab","injection","Adbry"],["Ixekizumab","injection","Taltz"],["Ustekinumab","injection","Stelara"]]},
+      {c:"Advanced non-biologics",list:[["Abrocitinib","oral","Cibinqo"],["Baricitinib","oral","Olumiant"],["Tofacitinib","oral","Xeljanz"],["Upadacitinib","oral","Rinvoq"],["Apremilast","oral","Otezla"]]},
+      {c:"Conventional systemics",list:[["Cyclosporine","oral","Neoral"],["Methotrexate","oral","Trexall"],["Azathioprine","oral","Imuran"],["Tacrolimus","oral","Prograf"]]}]},
+
+  { id:"AA-560", name:"CorEvitas Alopecia Areata Registry", sponsor:"CorEvitas",
+    indication:"Alopecia areata (adults)", pv:"1.0, Mar 2023", av:"Appendix A 1.1, 20 Feb 2023",
+    inc:[
+      {id:"AA-560-I1",cat:"diagnosis",w:"closed",who:"chart",t:"Diagnosed with alopecia areata by a dermatologist.",why:"Alopecia totalis and universalis are forms of alopecia areata and satisfy this."},
+      {id:"AA-560-I2",cat:"age",w:"closed",who:"chart",t:"At least 18 years of age.",why:"Always charted."},
+      {id:"AA-560-I3",cat:"personal info",w:"open",who:"CRC",t:"Willing to provide personal information.",why:"Never charted; voids rather than fails."},
+      {id:"AA-560-I4",cat:"medication",w:"closed",who:"chart",t:"Prescribed or started an enrollment-eligible medication, at enrollment or within the prior 12 months.",why:"Either branch satisfies it."}],
+    exc:[{id:"AA-560-E1",cat:"trial participation",w:"open",who:"CRC",t:"Participating in a double-blind randomised trial for an AA drug. Observational registries and open-label trials are allowed.",why:"Narrow scope — only blinded AA-drug trials trigger it."}],
+    meds:[
+      {c:"Small molecules",list:[["Baricitinib","oral","Olumiant"],["Ritlecitinib","oral","Litfulo"],["Ruxolitinib","oral","Jakafi"],["Tofacitinib","oral","Xeljanz"],["Upadacitinib","oral","Rinvoq"]]},
+      {c:"Non-biologics",list:[["Cyclosporine","oral","Neoral"],["Methotrexate","oral","Trexall"],["Methotrexate","injection","Rasuvo"]]}]}
+];
+const trial = id => TRIALS.find(t=>t.id===id);
+const allCrit = t => [...t.inc.map(c=>({...c,kind:"inclusion"})), ...t.exc.map(c=>({...c,kind:"exclusion"}))];
+
+const LABEL = (kind,state)=>({
+  satisfied: kind==="inclusion"?"MET":"NOT PRESENT",
+  violated:  kind==="inclusion"?"NOT MET":"PRESENT",
+  no_evidence:"CANNOT DETERMINE · void",
+  ambiguous:"AMBIGUOUS"}[state]);
+
+/* ---------------- demo patients (fictional names, real clinical shapes) ---------------- */
+const F = (id,state,ev,rz)=>({id,state,ev,rz});
+let PATIENTS = [
+ { key:"p1", name:"Amara Osei", ref:"PT-01", age:34, sex:"F", date:"12 May 2026",
+   dx:[["Atopic dermatitis",true,"moderate to severe · EASI 24.6 · BSA 22%"]],
+   meds:[["dupilumab (Dupixent) 300 mg subcutaneous","injection","new"],["triamcinolone 0.1% ointment","topical","—"]],
+   reports:{
+     "AD-550":{status:"ELIGIBLE",f:[
+        F("AD-550-I1","satisfied","Moderate-to-severe AD diagnosed by a board-certified dermatologist.","Active diagnosis documented in the assessment."),
+        F("AD-550-I2","satisfied","34 years old.","Meets the adult threshold."),
+        F("AD-550-I3","satisfied","Written informed consent signed at today's visit.","Consent explicitly recorded."),
+        F("AD-550-I4","satisfied","Personal information provided for enrollment.","Explicitly recorded."),
+        F("AD-550-I5","satisfied","Dupilumab loading dose given today, never previously taken.","Matcher: Dupixent injection is on the appendix v1.13 table; started at enrollment."),
+        F("AD-550-E1","satisfied","Denies participation in any blinded AD drug trial.","Explicitly negated.")]},
+     "AD-555":{status:"INELIGIBLE",f:[
+        F("AD-555-I1","satisfied","Moderate-to-severe AD by a dermatologist.","Diagnosis and severity both documented."),
+        F("AD-555-I2","violated","34 years old.","Outside the 12–15 adolescent band."),
+        F("AD-555-I3","satisfied","Dupilumab new start today.","Dupixent is on the AD-555 table."),
+        F("AD-555-E1","satisfied","Denies blinded AD trial participation.","Explicitly negated."),
+        F("AD-555-E2","no_evidence",null,"Standing height is not mentioned; open-world criterion voids.")]},
+     "AA-560":{status:"INELIGIBLE",f:[
+        F("AA-560-I1","violated",null,"No alopecia areata anywhere in the note. Closed-world: absence means not met."),
+        F("AA-560-I2","satisfied","34 years old.","Meets the adult threshold."),
+        F("AA-560-I3","satisfied","Personal information provided.","Documented."),
+        F("AA-560-I4","violated","Dupilumab only.","Matcher: dupilumab is not on the AA-560 table."),
+        F("AA-560-E1","satisfied","No trial participation reported.","Denied in the note.")]}}},
+
+ { key:"p2", name:"Lena Farkas", ref:"PT-07", age:14, sex:"F", date:"10 Mar 2026",
+   dx:[["Atopic dermatitis",true,"moderate to severe · EASI 21.4 · BSA 20%"]],
+   meds:[["dupilumab (Dupixent) 300 mg subcutaneous","injection","new"],["desonide 0.05% ointment","topical","—"]],
+   reports:{
+     "AD-555":{status:"ELIGIBLE",f:[
+        F("AD-555-I1","satisfied","Moderate-to-severe AD by a board-certified dermatologist, EASI 21.4.","Diagnosis and required severity qualifier both present."),
+        F("AD-555-I2","satisfied","14 years old at this visit.","Inside the 12–15 band."),
+        F("AD-555-I3","satisfied","Dupilumab loading dose today; never previously taken.","Matcher: Dupixent injection on the AD-555 table, started at enrollment."),
+        F("AD-555-E1","satisfied","Patient and mother deny any blinded AD drug trial.","Explicitly negated."),
+        F("AD-555-E2","satisfied",'Standing height obtained today: 155 cm.',"Willingness demonstrated by the measurement itself.")]},
+     "AD-550":{status:"INELIGIBLE",f:[
+        F("AD-550-I1","satisfied","AD diagnosed by a dermatologist.","Active diagnosis."),
+        F("AD-550-I2","violated","14 years old.","Fails the ≥18 adult requirement."),
+        F("AD-550-I3","satisfied","Consent and assent signed.","Documented."),
+        F("AD-550-I4","satisfied","Personal information provided.","Documented."),
+        F("AD-550-I5","satisfied","Dupilumab new start.","On the AD-550 table."),
+        F("AD-550-E1","satisfied","Denies blinded AD trial.","Explicitly negated.")]},
+     "AA-560":{status:"INELIGIBLE",f:[
+        F("AA-560-I1","violated",null,"No alopecia areata documented."),
+        F("AA-560-I2","violated","14 years old.","Fails ≥18."),
+        F("AA-560-I3","satisfied","Personal information provided.","Documented."),
+        F("AA-560-I4","violated","Dupilumab only.","Not on the AA-560 table."),
+        F("AA-560-E1","satisfied","No trial participation reported.","Denied.")]}}},
+
+ { key:"p3", name:"Idris Bello", ref:"PT-11", age:13, sex:"M", date:"05 Jun 2026",
+   dx:[["Atopic dermatitis",true,"moderate to severe · BSA 6.8%"],["Alopecia areata",true,"stable, regrowth on vertex"]],
+   meds:[["dupilumab (Dupixent) 200 mg subcutaneous","injection","continue"],["tofacitinib (Xeljanz) 5 mg","oral","continue"]],
+   reports:{
+     "AD-555":{status:"NEEDS REVIEW",f:[
+        F("AD-555-I1","satisfied","Moderate-to-severe AD by a board-certified dermatologist, BSA 6.8%.","Diagnosis and severity documented."),
+        F("AD-555-I2","satisfied","13 years old.","Inside the 12–15 band."),
+        F("AD-555-I3","ambiguous","Note reads “continues to do well on dupilumab” with no start date.","Evidence exists but does not establish whether this is a new therapy. Not missing information — genuinely unresolved."),
+        F("AD-555-E1","satisfied","Denies participation in any blinded AD drug trial.","Explicitly negated."),
+        F("AD-555-E2","satisfied","Family confirmed willingness to provide standing height.","Explicitly recorded.")]},
+     "AD-550":{status:"INELIGIBLE",f:[
+        F("AD-550-I1","satisfied","AD by a dermatologist.","Active diagnosis."),
+        F("AD-550-I2","violated","13 years old.","Fails ≥18."),
+        F("AD-550-I3","no_evidence",null,"Consent not addressed; voids."),
+        F("AD-550-I4","no_evidence",null,"Not addressed; voids."),
+        F("AD-550-I5","ambiguous","Dupilumab “continue”, no start date.","Newness unresolved."),
+        F("AD-550-E1","satisfied","Denies blinded AD trial.","Explicitly negated.")]},
+     "AA-560":{status:"INELIGIBLE",f:[
+        F("AA-560-I1","satisfied","Alopecia areata diagnosed by a dermatologist.","Active diagnosis."),
+        F("AA-560-I2","violated","13 years old.","Fails ≥18 — blocks despite an otherwise strong match."),
+        F("AA-560-I3","no_evidence",null,"Not addressed; voids."),
+        F("AA-560-I4","ambiguous","Tofacitinib oral, “continue”.","On the AA-560 table, but newness unresolved."),
+        F("AA-560-E1","satisfied","Denies any blinded AA drug trial.","Explicitly negated.")]}}},
+
+ { key:"p4", name:"Rosa Klein", ref:"PT-13", age:85, sex:"F", date:"20 Apr 2026",
+   dx:[["Squamous cell carcinoma",true,"forehead, scalp"],["Actinic keratosis",true,"chronic, stable"],
+       ["Atopic dermatitis",false,"appears only as a ruled-out differential and in handout text"]],
+   meds:[["tacrolimus 0.1% ointment","topical","—"],["amlodipine 2.5 mg","oral","—"]],
+   reports:{
+     "AD-550":{status:"INELIGIBLE",f:[
+        F("AD-550-I1","violated",null,"“Atopic dermatitis” appears twice but never as a diagnosis — once as a ruled-out differential under perioral dermatitis, once inside patient-education boilerplate."),
+        F("AD-550-I2","satisfied","85 years old.","Meets ≥18."),
+        F("AD-550-I3","no_evidence",null,"Consent not addressed; voids."),
+        F("AD-550-I4","no_evidence",null,"Not addressed; voids."),
+        F("AD-550-I5","violated","Tacrolimus 0.1% ointment — topical.","Matcher: RxNorm 42316 tacrolimus, but the protocol lists tacrolimus (oral) only. Route mismatch does not qualify."),
+        F("AD-550-E1","no_evidence",null,"Not addressed; voids.")]},
+     "AD-555":{status:"INELIGIBLE",f:[
+        F("AD-555-I1","violated",null,"No active AD diagnosis."),
+        F("AD-555-I2","violated","85 years old.","Far outside 12–15."),
+        F("AD-555-I3","violated","Topical tacrolimus only.","Route mismatch; nothing on the table matches."),
+        F("AD-555-E1","no_evidence",null,"Not addressed; voids."),
+        F("AD-555-E2","no_evidence",null,"Not addressed; voids.")]},
+     "AA-560":{status:"INELIGIBLE",f:[
+        F("AA-560-I1","violated",null,"No alopecia areata documented."),
+        F("AA-560-I2","satisfied","85 years old.","Meets ≥18."),
+        F("AA-560-I3","no_evidence",null,"Not addressed; voids."),
+        F("AA-560-I4","violated","No enrollment-eligible medication.","Topical tacrolimus is not on the table."),
+        F("AA-560-E1","no_evidence",null,"Not addressed; voids.")]}}}
+];
+let VISIBLE = [PATIENTS[0], PATIENTS[3]];   // demo starts partly populated
+
+/* ---------------- nav ---------------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.id!=="v-"+v);
+}
+
+/* ---------------- dashboard ---------------- */
+function renderDash(){
+  const counts={ELIGIBLE:0,"NEEDS REVIEW":0,INELIGIBLE:0};
+  VISIBLE.forEach(p=>Object.values(p.reports).forEach(r=>counts[r.status]++));
+  $("#stats").innerHTML = `
+    <div class="stat"><b class="num">${TRIALS.length}</b><span>Active trials</span></div>
+    <div class="stat"><b class="num">${VISIBLE.length}</b><span>Patients screened</span></div>
+    <div class="stat"><b class="num" style="color:var(--ok)">${counts.ELIGIBLE}</b><span>Eligible</span></div>
+    <div class="stat"><b class="num" style="color:var(--warn)">${counts["NEEDS REVIEW"]}</b><span>Needs review</span></div>
+    <div class="stat"><b class="num" style="color:var(--bad)">${counts.INELIGIBLE}</b><span>Ineligible</span></div>`;
+
+  const rows=[];
+  VISIBLE.forEach(p=>Object.entries(p.reports).forEach(([tid,r])=>rows.push({p,tid,r})));
+  const order={"ELIGIBLE":0,"NEEDS REVIEW":1,"INELIGIBLE":2};
+  rows.sort((a,b)=>order[a.r.status]-order[b.r.status]);
+  $("#cands").innerHTML = `<thead><tr><th>Patient</th><th>Trial</th><th>Result</th><th>Blocking</th><th></th></tr></thead><tbody>`+
+    rows.map(x=>{
+      const blk=x.r.f.filter(f=>f.state==="violated").map(f=>f.id);
+      const amb=x.r.f.filter(f=>f.state==="ambiguous").map(f=>f.id);
+      const detail = blk.length?blk.join(", "):(amb.length?amb.join(", ")+" (ambiguous)":"—");
+      return `<tr class="row" data-k="${x.p.key}"><td><b>${esc(x.p.name)}</b>
+        <span class="faint">${x.p.age}${x.p.sex}</span></td>
+        <td class="mono">${x.tid}</td><td>${badge(x.r.status)}</td>
+        <td class="mono faint">${esc(detail)}</td><td class="faint">view →</td></tr>`;
+    }).join("")+`</tbody>`;
+  $("#cands").querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>openPatient(tr.dataset.k));
+}
+
+/* ---------------- trials ---------------- */
+function renderTrials(){
+  $("#v-trials").innerHTML = TRIALS.map(t=>{
+    const crit = g => g.map(c=>`
+      <div class="crit">
+        <div class="ctop">
+          <span class="cid">${c.id}</span>
+          <span class="pill ${c.w==="closed"?"closed":"open"}">${c.w==="closed"?"absence ⇒ fails":"absence ⇒ void"}</span>
+          <span class="pill">${c.who==="chart"?"from chart":"CRC confirms"}</span>
+          <span class="pill">${esc(c.cat)}</span>
+        </div>
+        <div class="ctext">${esc(c.t)}</div>
+        <div class="cwhy">${esc(c.why)}</div>
+      </div>`).join("");
+    const meds = t.meds.map(g=>`
+      <div style="margin-bottom:13px">
+        <div class="eyebrow" style="margin-bottom:6px">${esc(g.c)}</div>
+        ${g.list.map(([n,r,b])=>`<div style="display:flex;align-items:center;gap:8px;padding:2.5px 0">
+          <span style="font-size:14px">${esc(n)}</span>
+          <span class="pill acc">${esc(r)}</span>
+          <span class="faint">${esc(b)}</span></div>`).join("")}
+      </div>`).join("");
+    return `<div class="card">
+      <div class="chead"><h3>${t.id}</h3><span class="pill on">active</span>
+        <span class="faint">${esc(t.name)}</span></div>
+      <div class="cbody">
+        <div class="faint" style="margin-bottom:15px">
+          <b>Sponsor</b> ${esc(t.sponsor)} &nbsp;·&nbsp; <b>Indication</b> ${esc(t.indication)}
+          &nbsp;·&nbsp; <b>Protocol</b> <span class="mono">${t.pv}</span>
+          &nbsp;·&nbsp; <b>Med appendix</b> <span class="mono">${t.av}</span>
+        </div>
+        <div class="grid2">
+          <div>
+            <h4 style="font-size:13.5px;margin-bottom:4px">Inclusion <span class="faint">(${t.inc.length})</span></h4>
+            ${crit(t.inc)}
+            <h4 style="font-size:13.5px;margin:16px 0 4px">Exclusion <span class="faint">(${t.exc.length})</span></h4>
+            ${crit(t.exc)}
+          </div>
+          <div>
+            <h4 style="font-size:13.5px;margin-bottom:10px">Eligible medications
+              <span class="faint">(${t.meds.reduce((n,g)=>n+g.list.length,0)})</span></h4>
+            ${meds}
+          </div>
+        </div>
+      </div></div>`;
+  }).join("") + `<div class="note"><b>Route is part of the match.</b> Every medication row carries its
+    route because that is frequently what decides eligibility — topical tacrolimus does not satisfy a
+    criterion listing tacrolimus (oral), even though it is the same substance.</div>`;
+}
+
+/* ---------------- patients ---------------- */
+function renderPatients(){
+  $("#pcount").textContent = VISIBLE.length ? `${VISIBLE.length} on file` : "";
+  $("#ptable").innerHTML = VISIBLE.length ? `<thead><tr><th>Patient</th><th>Visit</th><th>Results</th><th></th></tr></thead><tbody>`+
+    VISIBLE.map(p=>{
+      const c={ELIGIBLE:0,"NEEDS REVIEW":0,INELIGIBLE:0};
+      Object.values(p.reports).forEach(r=>c[r.status]++);
+      const chips=["ELIGIBLE","NEEDS REVIEW","INELIGIBLE"].filter(s=>c[s])
+        .map(s=>`${badge(s)} <span class="faint">${c[s]}</span>`).join(" ");
+      return `<tr class="row" data-k="${p.key}">
+        <td><b>${esc(p.name)}</b> <span class="faint">${p.ref} · ${p.age}${p.sex}</span></td>
+        <td class="faint">${esc(p.date)}</td><td>${chips}</td><td class="faint">view →</td></tr>`;
+    }).join("")+`</tbody>` : `<tbody><tr><td class="empty">No patients yet.</td></tr></tbody>`;
+  $("#ptable").querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>openPatient(tr.dataset.k));
+}
+
+/* ---------------- the live screening simulation ---------------- */
+let running = false;
+async function runScreening(patient){
+  if(running) return; running = true;
+  document.querySelectorAll("#v-patients .btn").forEach(b=>b.disabled=true);
+
+  const log = $("#console"), bar = $("#bar");
+  log.hidden = false; bar.hidden = false; log.innerHTML = ""; bar.querySelector("i").style.width="0";
+  const say=(t,c)=>{const d=el("div",c||"",esc(t));log.appendChild(d);log.scrollTop=log.scrollHeight;};
+
+  say(`▸ ${patient.name.replace(/\S+$/, m=>m)} — progress note received`);
+  await wait(420);
+  say("  parsing note · claude-sonnet-5 · medium", "hit");
+  await wait(900);
+  const dxActive = patient.dx.filter(d=>d[1]).map(d=>d[0]);
+  const dxSkipped = patient.dx.filter(d=>!d[1]);
+  say(`  ${patient.age}${patient.sex} · ${dxActive.join(", ")||"no active dermatologic diagnosis"} · ${patient.meds.length} medications`);
+  dxSkipped.forEach(d=>say(`  ignored “${d[0]}” — ${d[2]}`, "warn"));
+
+  const totals = Object.keys(patient.reports).reduce((n,tid)=>n+allCrit(trial(tid)).length,0);
+  let done = 0;
+
+  for(const tid of Object.keys(patient.reports)){
+    const t = trial(tid), rep = patient.reports[tid];
+    await wait(360);
+    say(`  ${tid}: adjudicating ${allCrit(t).length} criteria`, "hit");
+    for(const c of allCrit(t)){
+      const f = rep.f.find(x=>x.id===c.id);
+      await wait(190);
+      done++;
+      bar.querySelector("i").style.width = (100*done/totals)+"%";
+      const cls = f.state==="violated"?"bad":f.state==="ambiguous"?"warn":f.state==="satisfied"?"ok":"";
+      say(`    ${c.id.padEnd(11)} ${LABEL(c.kind,f.state)}`, cls);
+    }
+    await wait(300);
+    say(`    → ${rep.status}`, rep.status==="ELIGIBLE"?"ok":rep.status==="NEEDS REVIEW"?"warn":"bad");
+  }
+
+  await wait(340);
+  say("  ✓ screening complete — roll-up computed in Python, not by the model", "hit");
+
+  if(!VISIBLE.includes(patient)) VISIBLE.push(patient);
+  renderDash(); renderPatients();
+  document.querySelectorAll("#v-patients .btn").forEach(b=>b.disabled=false);
+  running = false;
+}
+$("#run-elig").onclick   = ()=>runScreening(PATIENTS[1]);
+$("#run-review").onclick = ()=>runScreening(PATIENTS[2]);
+$("#run-trap").onclick   = ()=>runScreening(PATIENTS[3]);
+
+/* ---------------- patient detail ---------------- */
+function openPatient(key){
+  const p = PATIENTS.find(x=>x.key===key);
+  const reports = Object.entries(p.reports).map(([tid,r])=>{
+    const t = trial(tid);
+    const rows = allCrit(t).map(c=>{
+      const f = r.f.find(x=>x.id===c.id);
+      return `<div class="crit">
+        <div class="ctop"><span class="cid">${c.id}</span>
+          <span class="badge s-${f.state}">${LABEL(c.kind,f.state)}</span></div>
+        <div class="ctext">${esc(c.t)}</div>
+        ${f.ev?`<div class="cev"><b>evidence</b> ${esc(f.ev)}</div>`:""}
+        <div class="cwhy">${esc(f.rz)}</div></div>`;
+    }).join("");
+    const checklist = allCrit(t).filter(c=>{
+      const f=r.f.find(x=>x.id===c.id); return f.state==="no_evidence";
+    }).map(c=>c.t);
+    return `<div class="card">
+      <div class="chead"><h3>${tid}</h3>${badge(r.status)}
+        <span class="faint">${esc(t.name)}</span>
+        <span class="spacer"></span>
+        <span class="faint mono">${t.pv} · appendix ${t.av}</span></div>
+      <div class="cbody">${rows}
+        ${checklist.length?`<div style="margin-top:15px;padding:12px 14px;background:var(--warn-bg);border-radius:8px">
+          <div class="eyebrow" style="color:var(--warn);margin-bottom:5px">Confirm at the visit</div>
+          ${checklist.map(c=>`<div style="color:var(--warn);font-size:13px">· ${esc(c)}</div>`).join("")}
+        </div>`:""}
+      </div></div>`;
+  }).join("");
+
+  $("#mbody").innerHTML = `
+    <div class="chead" style="position:sticky;top:0;background:var(--panel);z-index:2">
+      <h2 style="font-size:20px">${esc(p.name)}</h2>
+      <span class="faint">${p.ref} · ${p.age}${p.sex} · ${esc(p.date)}</span>
+      <span class="spacer"></span><button class="ghost" id="mclose">Close</button>
+    </div>
+    <div class="cbody">
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card"><div class="chead"><h4>Diagnoses</h4></div><div class="cbody">
+          ${p.dx.map(d=>`<div style="display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap">
+            <span class="pill ${d[1]?"on":""}">${d[1]?"active":"incidental mention"}</span>
+            <span style="font-size:14px">${esc(d[0])}</span>
+            <span class="faint">${esc(d[2])}</span></div>`).join("")}
+        </div></div>
+        <div class="card"><div class="chead"><h4>Medications</h4></div><div class="cbody">
+          ${p.meds.map(m=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap">
+            <span style="font-size:14px">${esc(m[0])}</span>
+            <span class="pill acc">${esc(m[1])}</span>
+            ${m[2]==="new"?`<span class="pill on">new therapy</span>`:
+              m[2]==="continue"?`<span class="pill open">newness unclear</span>`:""}
+          </div>`).join("")}
+        </div></div>
+      </div>
+      ${reports}
+    </div>`;
+  $("#modal").showModal();
+  $("#mclose").onclick = ()=>$("#modal").close();
+}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").close();});
+
+/* ---------------- boot ---------------- */
+renderDash(); renderTrials(); renderPatients();
+</script>
